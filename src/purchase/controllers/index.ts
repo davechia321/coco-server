@@ -96,7 +96,7 @@ const purchaseController = {
   paymentNotify: async (req: any, res: Response) => {
     try {
       const { reqid, status, txid, userid, credit_txn, message } = req.body
-      let tempResStatus = "Ok";
+      let tempResStatus = "OK";
 
       if (status === 'OK') {
         await purchaseDatas.nftPaymentDB.update({
@@ -129,11 +129,12 @@ const purchaseController = {
       }
 
       await purchaseServices.paymentNotify(reqid, status)
+
+      console.log("purchaseController/paymentNotify", tempResStatus)
       return res.status(200).send(tempResStatus)
     } catch (err) {
       const { reqid } = req.body
-
-      purchaseServices.paymentNotify(reqid, "system_error")
+      await purchaseServices.paymentNotify(reqid, "system_error")
       console.log("purchaseController/paymentNotify", err.message)
       return res.status(200).send("Failure")
     }
