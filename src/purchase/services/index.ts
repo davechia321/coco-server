@@ -68,11 +68,14 @@ const purchaseServices = {
         form.append('failureReason', "Some error occurred during the payment process")
       }
 
-      axios.post(paymentInfo.webhookUrl, form, {
+      await axios.post(paymentInfo.webhookUrl, form, {
         headers: form.getHeaders()
       })
+
+      return true
     } catch (err) {
       console.log(err.message)
+      return false
     }
   }
 }

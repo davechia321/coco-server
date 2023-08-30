@@ -128,7 +128,7 @@ const purchaseController = {
         tempResStatus = "Failure"
       }
 
-      purchaseServices.paymentNotify(reqid, status)
+      await purchaseServices.paymentNotify(reqid, status)
       return res.status(200).send(tempResStatus)
     } catch (err) {
       const { reqid } = req.body
