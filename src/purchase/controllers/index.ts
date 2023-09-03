@@ -46,7 +46,7 @@ const purchaseController = {
       return res.status(200).send({ redirectUrl: reqid.replace(".xxxxxx", "") })
     } catch (err) {
       console.log("purchaseController/nftPayment", err.message)
-      return res.status(500).send(err)
+      return res.status(500).send({ status: "Invalid Params" })
     }
   },
 
@@ -74,7 +74,7 @@ const purchaseController = {
 
       const email = paymentInfo.email;
       const userId = paymentInfo.userId;
-      const amount = paymentInfo.amount / priceRate;
+      const amount = Math.ceil(paymentInfo.amount / priceRate);
       const signTargetStr = tempReqId + userId + email + amount;
       const signature = purchaseServices.getSignature(signTargetStr);
 
