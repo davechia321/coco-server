@@ -5,6 +5,7 @@ import { Response, Request } from "express";
 import config from "../../../config.json";
 import purchaseServices from "../services";
 import purchaseDatas from "../data-access";
+import { PaylableTokensController } from "../../blockchain/controller";
 
 
 const purchaseController = {
@@ -62,20 +63,29 @@ const purchaseController = {
         throw new Error("Page not found.");
       }
 
-      const email = paymentInfo.email
-      const userId = paymentInfo.userId
-      const amount = paymentInfo.amount
-      const signTargetStr = tempReqId + userId + email + amount
-      const signature = purchaseServices.getSignature(signTargetStr)
+      let priceRate = 1;
+      const prices = await PaylableTokensController.findOne({
+        Symbol: "USDT"
+      })
+
+      if (prices) {
+        priceRate = prices.jpy / prices.usd;
+      }
+
+      const email = paymentInfo.email;
+      const userId = paymentInfo.userId;
+      const amount = paymentInfo.amount / priceRate;
+      const signTargetStr = tempReqId + userId + email + amount;
+      const signature = purchaseServices.getSignature(signTargetStr);
 
       const form: any = new FormData();
-      form.append('reqid', tempReqId)
-      form.append('email', email)
-      form.append('userid', userId)
-      form.append('amount', amount)
-      form.append('sign', signature)
-      form.append('gobackurl', config.BASE_FRONTEND_URL + '/search-nft/')
-      form.append('callbackurl', config.BASE_BACKEND_URL + '/api/purchase/notify/')
+      form.append('reqid', tempReqId);
+      form.append('email', email);
+      form.append('userid', userId);
+      form.append('amount', amount);
+      form.append('sign', signature);
+      form.append('gobackurl', config.BASE_FRONTEND_URL + '/search-nft/');
+      form.append('callbackurl', config.BASE_BACKEND_URL + '/api/purchase/notify/');
 
       let result = await axios.post(config.ZAKZAKPAYMENT_URL + '/creditdeposit/', form, {
         headers: form.getHeaders()
@@ -198,18 +208,29 @@ const purchaseController = {
       const { reqId } = req.body
       const tempReqId = reqId + '.xxxxxx'
 
+      let tempState = "create";
       let checkPage = await purchaseDatas.nftPaymentDB.findOne({
         filter: { reqID: tempReqId }
       })
 
-      if (!checkPage || checkPage?.html) {
+      if (!checkPage) {
         throw new Error("Page not found.");
+      } else if (checkPage.status === "completed") {
+        tempState = "completed";
+      } else if (checkPage.status === "pending" && checkPage.html) {
+        tempState = "pending";
       }
 
-      return res.status(200).send({ state: 'success', amount: checkPage.amount })
+      const result = {
+        state: tempState,
+        amount: checkPage.amount,
+        goBackUrl: "/"
+      }
+
+      return res.status(200).send(result)
     } catch (err) {
       console.log(err.message)
-      return res.status(200).send({ state: 'failure', amount: 0 })
+      return res.status(404).send()
     }
   }
 }
