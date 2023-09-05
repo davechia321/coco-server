@@ -10,7 +10,7 @@ export const RPCS = {
     250: "https://fantom-mainnet.gateway.pokt.network/v1/lb/62759259ea1b320039c9e7ac",
     4002: "https://fantom-testnet.public.blastapi.io",
     421613: "https://goerli-rollup.arbitrum.io/rpc",
-    11155111: "https://rpc.sepolia.org"
+    11155111: "https://endpoints.omniatech.io/v1/eth/sepolia/public"
     // 4: 'http://85.206.160.196',
     // 1337: "http://localhost:7545",
     // 31337: "http://localhost:8545/",
@@ -24,7 +24,7 @@ const providers: any = {
     // 97: new ethers.providers.JsonRpcProvider(RPCS[97]),
     // 4002: new ethers.providers.JsonRpcProvider(RPCS[4002]),
     421613: new ethers.providers.JsonRpcProvider(RPCS[421613]),
-    11155111:new ethers.providers.JsonRpcProvider(RPCS[11155111]),
+    11155111: new ethers.providers.JsonRpcProvider(RPCS[11155111]),
     // 1337: new ethers.providers.JsonRpcProvider(RPCS[1337]),
     // 31337: new ethers.providers.JsonRpcProvider(RPCS[31337]),
 };

@@ -16,15 +16,7 @@ import setlog from "./setlog";
 
 // Every Block Handle
 export const handleEvent = async (props: any) => {
-	const {
-		id,
-		provider,
-		contract,
-		event,
-		times,
-		handler,
-		BlockNumController,
-	} = props;
+	const { id, provider, contract, event, times, handler, BlockNumController } = props;
 
 	var latestblocknumber: any;
 	const handletransactions = async () => {
@@ -50,8 +42,7 @@ export const handleEvent = async (props: any) => {
 							handler(res[index], id);
 						}
 					});
-				}
-				else {
+				} else {
 					//native ETH
 					const json = [];
 					for (let k = latestblocknumber + 1; k <= blockNumber; k++) {
@@ -83,11 +74,9 @@ export const handleEvent = async (props: any) => {
 		} catch (err) {
 			if (err.reason === "missing response") {
 				console.log(colors.red("you seem offline"));
-			}
-			else if (err.reason === "could not detect network") {
+			} else if (err.reason === "could not detect network") {
 				console.log(colors.red("could not detect network"));
-			}
-			else {
+			} else {
 				console.log("handletransactions err", err.reason);
 			}
 		}
@@ -422,7 +411,7 @@ export const recoverPersonalData = (data: any, hash: string) => {
 		return null
 	}
 }
-0
+
 export const getImgFromTokenId = async (collectionid, nftid) => {
 	const contract = getNFTContract(collectionid.toUpperCase());
 	const metaHash = await contract.tokenURI(nftid);

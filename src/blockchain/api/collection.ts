@@ -22,6 +22,7 @@ const create = async (req: Request | any, res: Response) => {
 		let handleCollectionImage = collection_image;
 		let handleCoverImage = cover_image;
 
+		console.log('create_collection::', 1)
 		if (existsCollection?.length > 0) {
 			return res.status(200).send({ message: "exists same slugurl" });
 		}
@@ -115,6 +116,7 @@ const create = async (req: Request | any, res: Response) => {
 			}
 		}
 
+		console.log('create_collection::', 2)
 		const newCollectionData: Collection = {
 			address: caAddress,
 			owner: creator,
