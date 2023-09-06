@@ -11,7 +11,7 @@ import { PaylableTokensController } from "../../blockchain/controller";
 const purchaseController = {
   nftPayment: async (req: any, res: Response) => {
     try {
-      const { userId, email, amountOfMoney, transactionId, webhookUrl } = req.body;
+      const { userId, email, amountOfMoney, transactionId, webhookUrl, redirectUrl } = req.body;
       const paymentInfo = await purchaseServices.getTransaction(transactionId);
       const tempAmount: number = Number(amountOfMoney);
       const reqid = purchaseServices.getReqId();
@@ -39,7 +39,8 @@ const purchaseController = {
         html: "",
         message: "",
         txid: "",
-        credit_txn: ""
+        credit_txn: "",
+        redirectUrl: redirectUrl
       })
 
       console.log('nft_payment_create::', userId, reqid)
@@ -74,6 +75,7 @@ const purchaseController = {
 
       const email = paymentInfo.email;
       const userId = paymentInfo.userId;
+      const redirectUrl = paymentInfo.redirectUrl;
       const amount = Math.ceil(paymentInfo.amount / priceRate);
       const signTargetStr = tempReqId + userId + email + amount;
       const signature = purchaseServices.getSignature(signTargetStr);
@@ -84,7 +86,7 @@ const purchaseController = {
       form.append('userid', userId);
       form.append('amount', amount);
       form.append('sign', signature);
-      form.append('gobackurl', config.BASE_FRONTEND_URL + '/search-nft/');
+      form.append('gobackurl', redirectUrl);
       form.append('callbackurl', config.BASE_BACKEND_URL + '/api/purchase/notify/');
 
       let result = await axios.post(config.ZAKZAKPAYMENT_URL + '/creditdeposit/', form, {
@@ -96,7 +98,8 @@ const purchaseController = {
         update: { html: result.data },
       })
 
-      return res.status(200).send({ state: 'success', redirectUrl: reqId })
+      const tempUrl = config.BASE_FRONTEND_URL + '/create-nftpayment/' + reqId;
+      return res.status(200).send({ state: 'success', redirectUrl: tempUrl });
     } catch (err) {
       console.log("purchaseController/createPayment", err.message)
       return res.status(200).send({ state: 'failure', redirectUrl: '' })
