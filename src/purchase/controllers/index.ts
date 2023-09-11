@@ -43,8 +43,9 @@ const purchaseController = {
         redirectUrl: redirectUrl
       })
 
-      console.log('nft_payment_create::', userId, reqid)
-      return res.status(200).send({ redirectUrl: reqid.replace(".xxxxxx", "") })
+      console.log('nft_payment_create::', userId, reqid);
+      const tempUrl = config.BASE_FRONTEND_URL + '/create-nftpayment/';
+      return res.status(200).send({ redirectUrl: tempUrl + reqid.replace(".xxxxxx", "") });
     } catch (err) {
       console.log("purchaseController/nftPayment", err.message)
       return res.status(500).send({ status: "Invalid Params" })
@@ -98,8 +99,7 @@ const purchaseController = {
         update: { html: result.data },
       })
 
-      const tempUrl = config.BASE_FRONTEND_URL + '/create-nftpayment/' + reqId;
-      return res.status(200).send({ state: 'success', redirectUrl: tempUrl });
+      return res.status(200).send({ state: 'success', redirectUrl: reqId });
     } catch (err) {
       console.log("purchaseController/createPayment", err.message)
       return res.status(200).send({ state: 'failure', redirectUrl: '' })
@@ -227,7 +227,7 @@ const purchaseController = {
       const result = {
         state: tempState,
         amount: checkPage.amount,
-        goBackUrl: "/"
+        goBackUrl: checkPage.redirectUrl || '/'
       }
 
       return res.status(200).send(result)
