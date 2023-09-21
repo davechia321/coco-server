@@ -1,6 +1,6 @@
 import axios from "axios";
 import FormData from 'form-data';
-import { Response, Request } from "express";
+import { Response } from "express";
 
 import config from "../../../config.json";
 import purchaseServices from "../services";
@@ -235,7 +235,7 @@ const purchaseController = {
       console.log(err.message)
       return res.status(404).send()
     }
-  }
+  },
 }
 
 export default purchaseController;
