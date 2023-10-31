@@ -29,7 +29,7 @@ const setlog = function (title: string, msg?: any, noWrite?: boolean) {
 			.join("\r\n");
 	if (!noWrite)
 		fs.appendFileSync(
-			__dirname + "/../../logs/" + datetext + ".log",
+			__dirname + "/logs/" + datetext + ".log",
 			`[${timetext}] ${title}\r\n${msg ? msg + "\r\n" : ""}`
 		);
 	if (msg && isError) msg = colors.red(msg);

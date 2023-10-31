@@ -10,7 +10,7 @@ export const RPCS = {
     250: "https://fantom-mainnet.gateway.pokt.network/v1/lb/62759259ea1b320039c9e7ac",
     4002: "https://fantom-testnet.public.blastapi.io",
     421613: "https://goerli-rollup.arbitrum.io/rpc",
-    11155111: "https://endpoints.omniatech.io/v1/eth/sepolia/public"
+    11155111: "https://ethereum-sepolia.blockpi.network/v1/rpc/public"
     // 4: 'http://85.206.160.196',
     // 1337: "http://localhost:7545",
     // 31337: "http://localhost:8545/",

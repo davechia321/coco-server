@@ -73,7 +73,7 @@ export const handleEvent = async (props: any) => {
 			}
 		} catch (err) {
 			if (err.reason === "missing response") {
-				console.log(colors.red("you seem offline"));
+				console.log(colors.red("handletransactions you seem offline"));
 			} else if (err.reason === "could not detect network") {
 				console.log(colors.red("could not detect network"));
 			} else {
@@ -370,7 +370,7 @@ export const nftContractGasEstimate = async (props: { privateKey: string, name: 
 		};
 	} catch (err) {
 		if (err.reason === "missing response") {
-			console.log(colors.red("you seem offline"));
+			console.log(colors.red("nftContractGasEstimate you seem offline"));
 		}
 		else if (err.reason === "could not detect network") {
 			console.log(colors.red("could not detect network"));

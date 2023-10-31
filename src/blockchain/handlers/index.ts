@@ -21,12 +21,12 @@ const nftHandler = async (tx: any, id: string) => {
 	try {
 		if (tx.event === 'Transfer') {
 			const txReceipt = await provider?.getTransactionReceipt(tx.transactionHash)
-			for(let i = 0; i< txReceipt.logs?.length; i++) {
+			for (let i = 0; i < txReceipt.logs?.length; i++) {
 				const log = txReceipt.logs[i];
-				if(log.data !== "0x") {
+				if (log.data !== "0x") {
 					const _interface = new ethers.utils.Interface(Abis.Marketplace)
 					const event = _interface.parseLog(log)
-					if(event.name === "NFTTransfered") {
+					if (event.name === "NFTTransfered") {
 						return;
 					}
 				}
@@ -40,7 +40,7 @@ const nftHandler = async (tx: any, id: string) => {
 			const nftManageWallet = (await AdminWalletController.findOne({ type: "nft" }))?.publickey;
 			if (txData?.to?.toUpperCase() !== Addresses.market.toUpperCase() && txData?.to?.toUpperCase() !== nftManageWallet.toUpperCase()) {
 				console.log("detect nft transfer", id, txData)
-				const existsNft = await NFTMetaDatasController.findOne({ 
+				const existsNft = await NFTMetaDatasController.findOne({
 					id: txData.tokenId,
 					nftCollection: id
 				})
@@ -65,7 +65,7 @@ const nftHandler = async (tx: any, id: string) => {
 							metaHash: metaHash,
 							name: metadata.name,
 							description: metadata.description,
-							externalSite: metadata.external_url ||"",
+							externalSite: metadata.external_url || "",
 							image: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
 							coverImage: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
 							attributes: metadata.attributes,
@@ -142,7 +142,7 @@ const nftHandler = async (tx: any, id: string) => {
 							img: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
 						})
 						// if(!existsNft || existsNft?.length === 0) {
-						let items= await CollectionCacheController.findOne({address: id.toUpperCase()}) as any;
+						let items = await CollectionCacheController.findOne({ address: id.toUpperCase() }) as any;
 						items = items?.items || 0
 						await CollectionCacheController.update({
 							address: id.toUpperCase()
@@ -161,21 +161,21 @@ const nftHandler = async (tx: any, id: string) => {
 					}, {
 						owner: txData.to
 					});
-					
+
 					await NFTMarketDatasController.update({
 						id: txData.tokenId,
 						nftCollection: id.toUpperCase()
 					}, {
 						owner: txData.to
 					});
-					
+
 					await NFTOrderBookController.update({
 						id: txData.tokenId,
 						nftCollection: id.toUpperCase()
 					}, {
 						owner: txData.to
 					});
-					
+
 					await ActivitiesController.create({
 						nftCollection: id.toUpperCase(),
 						tokenid: txData.tokenId,
@@ -183,7 +183,7 @@ const nftHandler = async (tx: any, id: string) => {
 						params: [
 							{
 								type: "from",
-								value: txData.from 
+								value: txData.from
 							},
 							{
 								type: "to",
@@ -200,9 +200,9 @@ const nftHandler = async (tx: any, id: string) => {
 		}
 	} catch (err) {
 		if (err.reason === "missing response") {
-			console.log(colors.red("you seem offline"));
+			console.log(colors.red("nftHandler you seem offline"));
 		}
-		else if(err.reason === "could not detect network") {
+		else if (err.reason === "could not detect network") {
 			console.log(colors.red("could not detect network"));
 		}
 		else {
@@ -221,7 +221,7 @@ const marketHandler = async (tx: any, id: string) => {
 				acceptedToken: tx.args.paymentTokenAddress,
 				price: BigNumber.from(tx.args.price).toString(),
 				startTime: Number(BigNumber.from(tx.args.startTime).toString()),
-				endTime:  Number(BigNumber.from(tx.args.endTime).toString()),
+				endTime: Number(BigNumber.from(tx.args.endTime).toString()),
 			};
 			console.log('detect sell create', txData);
 
@@ -248,14 +248,14 @@ const marketHandler = async (tx: any, id: string) => {
 						return;
 					}
 					metadata = metadata.data || {};
-					const existsNft = await NFTMetaDatasController.find({id: txData.nftid, nftCollection: txData.collection.toUpperCase()});
+					const existsNft = await NFTMetaDatasController.find({ id: txData.nftid, nftCollection: txData.collection.toUpperCase() });
 					await NFTMetaDatasController.create({
 						nftCollection: txData.collection,
 						id: txData.nftid,
 						metaHash: metaHash,
 						name: metadata.name,
 						description: metadata.description,
-						externalSite: metadata.external_url ||"",
+						externalSite: metadata.external_url || "",
 						image: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
 						coverImage: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
 						attributes: metadata.attributes,
@@ -265,7 +265,7 @@ const marketHandler = async (tx: any, id: string) => {
 						reacts: [],
 						network: network
 					});
-					if(existsNft) {
+					if (existsNft) {
 						await NFTItemsController.update({
 							id: txData.nftid,
 							nftCollection: txData.collection.toUpperCase()
@@ -335,22 +335,22 @@ const marketHandler = async (tx: any, id: string) => {
 							}
 						]
 					});
-					let collectionInfo= await CollectionCacheController.findOne({address: txData.collection.toUpperCase()}) as any;
+					let collectionInfo = await CollectionCacheController.findOne({ address: txData.collection.toUpperCase() }) as any;
 					const items = collectionInfo?.items || 0;
 					await CollectionCacheController.update(
 						{
 							address: txData.collection.toUpperCase()
-						}, 
+						},
 						{
 							items: items + 1
 						}
 					);
 					const floor = collectionInfo?.floor || 0;
-					if(floor === 0 || Number(tokenPrice) < floor) {
+					if (floor === 0 || Number(tokenPrice) < floor) {
 						await CollectionCacheController.update(
 							{
 								address: txData.collection.toUpperCase()
-							}, 
+							},
 							{
 								floor: Number(tokenPrice)
 							}
@@ -369,11 +369,11 @@ const marketHandler = async (tx: any, id: string) => {
 				acceptedToken: tx.args.paymentTokenAddress,
 				price: BigNumber.from(tx.args.price).toString(),
 				startTime: Number(BigNumber.from(tx.args.startTime).toString()),
-				endTime:  Number(BigNumber.from(tx.args.endTime).toString()),
+				endTime: Number(BigNumber.from(tx.args.endTime).toString()),
 			};
 			console.log('detect create auction', txData);
 			const rawTx = await getTransaction(tx.transactionHash)
-			const from = rawTx?.from;			
+			const from = rawTx?.from;
 			const tokenInfo = await PaylableTokensController.find({
 				address: txData.acceptedToken
 			});
@@ -395,15 +395,15 @@ const marketHandler = async (tx: any, id: string) => {
 						return;
 					}
 					metadata = metadata.data || {};
-					
-					const existsNft = await NFTMetaDatasController.find({id: txData.nftid, nftCollection: txData.collection.toUpperCase()});
+
+					const existsNft = await NFTMetaDatasController.find({ id: txData.nftid, nftCollection: txData.collection.toUpperCase() });
 					await NFTMetaDatasController.create({
 						nftCollection: txData.collection,
 						id: txData.nftid,
 						metaHash: metaHash,
 						name: metadata.name,
 						description: metadata.description,
-						externalSite: metadata.external_url ||"",
+						externalSite: metadata.external_url || "",
 						image: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
 						coverImage: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
 						attributes: metadata.attributes,
@@ -413,7 +413,7 @@ const marketHandler = async (tx: any, id: string) => {
 						reacts: [],
 						network: network
 					});
-					if(existsNft) {
+					if (existsNft) {
 						await NFTItemsController.update({
 							id: txData.nftid,
 							nftCollection: txData.collection.toUpperCase()
@@ -484,7 +484,7 @@ const marketHandler = async (tx: any, id: string) => {
 						]
 					});
 					// if(!existsNft || existsNft?.length === 0) {
-					let items= await CollectionCacheController.findOne({address: txData.collection.toUpperCase()}) as any;
+					let items = await CollectionCacheController.findOne({ address: txData.collection.toUpperCase() }) as any;
 					items = items?.items || 0
 					await CollectionCacheController.update({
 						address: txData.collection.toUpperCase()
@@ -508,7 +508,7 @@ const marketHandler = async (tx: any, id: string) => {
 			const rawTx = await getTransaction(tx.transactionHash)
 			const from = rawTx?.from;
 			let collection = await CollectionsController.find({ address: txData.collection })
-			if(!collection || collection?.length === 0) {
+			if (!collection || collection?.length === 0) {
 				const newCollectionData: Collection = {
 					address: txData.collection.toUpperCase(),
 					owner: tx.args.owner,
@@ -524,10 +524,10 @@ const marketHandler = async (tx: any, id: string) => {
 						image: "",
 						coverImage: "",
 						links: [
-							{   
+							{
 								name: "website",
 								link: "",
-							},  
+							},
 							{
 								name: "twitter",
 								link: ""
@@ -583,7 +583,7 @@ const marketHandler = async (tx: any, id: string) => {
 					metaHash: metaHash,
 					name: metadata.name,
 					description: metadata.description,
-					externalSite: metadata.external_url ||"",
+					externalSite: metadata.external_url || "",
 					image: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
 					coverImage: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
 					attributes: metadata.attributes,
@@ -687,7 +687,7 @@ const marketHandler = async (tx: any, id: string) => {
 					img: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
 				})
 				// if(!existsNft || existsNft?.length === 0) {
-				let items= await CollectionCacheController.findOne({address: txData.collection.toUpperCase()}) as any;
+				let items = await CollectionCacheController.findOne({ address: txData.collection.toUpperCase() }) as any;
 				items = items?.items || 0
 				await CollectionCacheController.update({
 					address: txData.collection.toUpperCase()
@@ -724,7 +724,7 @@ const marketHandler = async (tx: any, id: string) => {
 				{
 					nftCollection: txData.collection,
 					id: txData.nftid
-				}, 
+				},
 				{
 					owner: txData.to,
 					price: 0,
@@ -739,7 +739,7 @@ const marketHandler = async (tx: any, id: string) => {
 				{
 					nftCollection: txData.collection,
 					id: txData.nftid
-				}, 
+				},
 				{
 					owner: txData.to
 				}
@@ -753,7 +753,7 @@ const marketHandler = async (tx: any, id: string) => {
 						type: "price",
 						value: 0
 					},
-					
+
 					{
 						type: "acceptedToken",
 						value: ""
@@ -779,7 +779,7 @@ const marketHandler = async (tx: any, id: string) => {
 				address: txData.to,
 				from: "Admin",
 				title: "You received a NFT",
-				content:  "You received NFT " + " (Collection: " + txData.collection + ", TokenId: " + txData.nftid +")",
+				content: "You received NFT " + " (Collection: " + txData.collection + ", TokenId: " + txData.nftid + ")",
 				created: Now(),
 				status: "pending",
 				deleted: false,
@@ -793,7 +793,7 @@ const marketHandler = async (tx: any, id: string) => {
 				collection: tx.args.collection,
 				nftid: BigNumber.from(tx.args.NFTId).toString(),
 				owner: tx.args.owner
-			};			
+			};
 			console.log('detect cancel sell nft', txData);
 			let orderInfo = await NFTOrderBookController.find({
 				nftCollection: txData.collection.toUpperCase(),
@@ -815,7 +815,7 @@ const marketHandler = async (tx: any, id: string) => {
 				{
 					nftCollection: txData.collection,
 					id: txData.nftid
-				}, 
+				},
 				{
 					price: 0,
 					startTime: 0,
@@ -888,9 +888,9 @@ const marketHandler = async (tx: any, id: string) => {
 				amount: tx.args.amount
 			};
 			const actionId = decodeByte32String(txData.orderId);
-			const action = await ActionController.findOne({_id: actionId});
-			if(action.paymentType.toUpperCase() === txData.paymentTokenAddress.toUpperCase() && Number(action.amount) <= Number(formatUnit(txData.amount, action.decimals))){
-				await ActionController.update({_id: actionId}, {status: "paid"})
+			const action = await ActionController.findOne({ _id: actionId });
+			if (action.paymentType.toUpperCase() === txData.paymentTokenAddress.toUpperCase() && Number(action.amount) <= Number(formatUnit(txData.amount, action.decimals))) {
+				await ActionController.update({ _id: actionId }, { status: "paid" })
 			}
 			console.log('detect payment', txData);
 		}
@@ -939,7 +939,7 @@ const marketEventHandler = async (times: number = 15) => {
 		handler: marketHandler,
 		BlockNumController: BlockNumController,
 	});
-	
+
 	handleEvent({
 		id: marketplaceContract.address + " NFTTransfered",
 		provider: provider,

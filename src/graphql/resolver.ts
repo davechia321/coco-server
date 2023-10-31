@@ -12,6 +12,7 @@ import { CategoryController, PaylableTokensController, TradeHistoryController } 
 import { CollectionCacheController, CollectionsController, NFTSearchController } from "../blockchain/controller";
 import { Now } from "../utils";
 import setlog from "../utils/setlog";
+import user from "../user/controller/user";
 
 const resolvers = {
   Query: {
@@ -35,6 +36,7 @@ const resolvers = {
         const address = args?.address || "";
         let badge = args?.badge || "";
         badge = badge.split(",");
+        // console.log('name ::', name, 'address ::', address);
         if ((badge.length === 1 && badge[0] === "") || (badge[0] === "not" && badge[1] === "not" && badge[2] === "not" && badge[3] === "not")) {
           badge = ["pending", "verified", "", "rejected"];
         }
