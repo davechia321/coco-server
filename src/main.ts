@@ -42,6 +42,7 @@ const connectDatabase = async (mongoUrl: string) => {
 // Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(fileUpload());
+app.use(express.static(__dirname));
 app.use(
     cors({
         origin: "*",
