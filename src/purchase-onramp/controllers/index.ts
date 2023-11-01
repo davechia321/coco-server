@@ -3,11 +3,8 @@ import * as  Elliptic from "elliptic";
 import { Response, Request, NextFunction } from "express";
 import { createHash } from "crypto";
 import rampPaymentData from "../data-access";
-import { resolveModuleName } from "typescript";
 import config from '../../../config.json';
 import purchaseServices from "../services";
-import user from "../../user/controller/user";
-import { resourceUsage } from "process";
 
 const backend_baseUrl = config.BASE_BACKEND_URL;
 const frontend_baseUrl = config.BASE_FRONTEND_URL;
@@ -159,6 +156,7 @@ const onrampController = {
       const invoiceID = data.invoice_id;
       const tx = data.crypto_transfer;
       const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID } });
+      if (!result) return res.status(200).send({ state: "failure" });
       if (tx && result.state === "pending") {
         const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
         if (valid) {
@@ -166,23 +164,29 @@ const onrampController = {
         } else {
           await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
         }
-      } else if (result) {
+      } else if (result.state === "completed") {
+        return res.status(200).send({ state: "failure", message: "conflict invoice id" })
+      } else {
         await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
       }
-      await purchaseServices.paymentNotify(invoiceID, tx);
-      return res.status(200).send(true);
+
+      if (tx) {
+        await purchaseServices.paymentNotify(invoiceID, tx.tx_hash);
+      } else {
+        await purchaseServices.paymentNotify(invoiceID, '');
+      }
+      return res.status(200).send({ state: "success" });
     } catch (err: any) {
       console.log("checkpay error", err);
-      return res.status(200).send(true);
+      return res.status(200).send({ state: "failure" });
     }
   },
 
   confirmpay: async (req: Request, res: Response) => {
     try {
-      console.log("checkpay", req.body)
+      console.log("confirmpay", req.body)
       const order_id = req.body.order_id;
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: order_id } });
-      console.log("payerinfo  ::", payerInfo)
       if (!payerInfo) {
         return res.status(200).send({ state: "failure" })
       }

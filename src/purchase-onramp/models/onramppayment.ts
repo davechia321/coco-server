@@ -14,7 +14,7 @@ const rampSchema = new Schema({
     },
     fiat_currency: {
         type: String,
-        'default': 'USD'
+        'default': 'EUR'
     },
     payment_ack_url: {
         type: String,
