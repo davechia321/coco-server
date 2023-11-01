@@ -14,7 +14,7 @@ const rampSchema = new Schema({
     },
     fiat_currency: {
         type: String,
-        'default': 'EUR'
+        'default': 'USD'
     },
     payment_ack_url: {
         type: String,
@@ -47,34 +47,10 @@ const rampSchema = new Schema({
         }
     },
     billing_details: {
-        payer_first_name: {
-            type: String,
-            'default': ''
-        },
-        payer_last_name: {
-            type: String,
-            'default': ''
-        },
         merchant_customer_id: {
             type: String,
             'default': ''
-        },
-    },
-    card_number: {
-        type: String,
-        'default': ''
-    },
-    card_expiry_date: {
-        type: String,
-        'default': ''
-    },
-    card_cvv: {
-        type: String,
-        'default': ''
-    },
-    card_type: {
-        type: String,
-        'default': ''
+        }
     },
     order_id: {
         type: String,

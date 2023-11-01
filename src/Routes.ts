@@ -120,9 +120,11 @@ const Routes = async (router: express.Router) => {
 
 	//onramp
 	router.post("/purchase", PurchaseRamp.controllers.pay);
+	router.post("/purchase/prepayment", PurchaseRamp.controllers.prepay);
 	router.post("/purchase/payment", PurchaseRamp.controllers.createpay);
 	router.post("/purchase/checkpayment", PurchaseRamp.controllers.checkpay);
 	router.post("/purchase/cancelpayment", PurchaseRamp.controllers.cancelpay);
+	router.post("/purchase/confirmpayment", PurchaseRamp.controllers.confirmpay);
 
 }
 

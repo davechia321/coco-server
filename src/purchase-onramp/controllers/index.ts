@@ -9,14 +9,13 @@ import purchaseServices from "../services";
 import user from "../../user/controller/user";
 import { resourceUsage } from "process";
 
-const ec = new Elliptic.ec("secp256k1");
 const backend_baseUrl = config.BASE_BACKEND_URL;
 const frontend_baseUrl = config.BASE_FRONTEND_URL;
 
 const onrampController = {
   pay: async (req: Request, res: Response) => {
     try {
-      // console.log('pay', req.body);
+      console.log("pay", req.body)
       const { userId, email, amountOfMoney, transactionId, webhookUrl, redirectUrl } = req.body;
       const paymentInfo = await purchaseServices.getTransaction(transactionId);
       const tempAmount: number = Number(amountOfMoney);
@@ -31,6 +30,7 @@ const onrampController = {
       if (!tempAmount) {
         throw new Error("amountOfMoney invalid");
       }
+
       const reqData = {
         user_id: userId,
         payer_email: email,
@@ -42,19 +42,35 @@ const onrampController = {
       }
       await rampPaymentData.RampPaymentDB.create(reqData);
       const tempUrl = frontend_baseUrl + '/create-ramppayment/' + reqid;
-      // console.log('redirectUrl  ::', tempUrl);
       return res.status(200).send({ state: "success", redirectUrl: tempUrl });
     } catch (err: any) {
-      console.log('pay error', err.message);
+      console.log('pay error', err);
       return res.status(200).send({ state: "processing error" });
+    }
+  },
+
+  prepay: async (req: Request, res: Response) => {
+    try {
+      console.log("prepay", req.body)
+      const order_id = req.body.order_id
+      const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: order_id } })
+      if (!payerInfo) {
+        return res.status(200).send({ state: "failure" })
+      }
+      const fiat_amount = payerInfo.fiat_amount;
+      const payer_email = payerInfo.payer_email;
+      return res.status(200).send({ state: "success", fiat_amount: fiat_amount, payer_email: payer_email });
+    } catch (err: any) {
+      console.log('prepay error', err);
+      return res.status(200).send({ state: "failure" })
     }
   },
 
   createpay: async (req: Request, res: Response) => {
     try {
-      // console.log("create pay", req.body)
+      console.log("createpay", req.body)
       const data = req.body;
-      const orderId = data.order_id;
+      const orderId = data.orderid;
       const now = new Date().getTime();
       const orderInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
       if (!orderInfo) {
@@ -68,51 +84,34 @@ const onrampController = {
           callback_url: `${backend_baseUrl}/api/purchase/checkpayment`,
           cancel_callback: `${backend_baseUrl}/api/purchase/checkpayment`,
           billing_details: {
-            payer_first_name: data.payer_first_name,
-            payer_last_name: data.payer_last_name,
             merchant_customer_id: orderId,
-          },
-          card_number: String(data.card_number),
-          card_expiry_date: String(data.card_expiry_date),
-          card_cvv: data.card_cvv,
-          card_type: data.card_type,
-          card_holder_first_name: data.payer_first_name,
-          card_holder_last_name: data.payer_last_name
+          }
         }
       })
 
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
 
-      const user_redirect_url = payerInfo.user_redirect_url;
+      const user_redirect_url = `${frontend_baseUrl}/check-ramppayment/${orderId}`;
       const card_expiry_date = purchaseServices.getExpiryDate(payerInfo.card_expiry_date);
 
       const reqData = {
         fiat_amount: Number(payerInfo.fiat_amount),
         fiat_currency: payerInfo.fiat_currency,
         payment_ack_url: payerInfo.payment_ack_url,
-        user_redirect_url: payerInfo.user_redirect_url,
+        user_redirect_url: user_redirect_url,
         callback_url: payerInfo.callback_url,
         cancel_callback: payerInfo.cancel_callback,
         timeout_in_sec: payerInfo.timeout_in_sec,
         offer_skin: payerInfo.offer_skin,
         billing_details: {
           payer_email: payerInfo.payer_email,
-          payer_first_name: data.payer_first_name,
-          payer_last_name: data.payer_last_name,
           merchant_customer_id: payerInfo.billing_details.merchant_customer_id
         },
-        card_number: String(data.card_number),
-        card_expiry_date: card_expiry_date,
-        card_cvv: data.card_cvv,
-        card_type: data.card_type,
-        card_holder_first_name: payerInfo.billing_details.payer_first_name,
-        card_holder_last_name: payerInfo.billing_details.payer_last_name,
         crypto_data: {
           currency: payerInfo.crypto_data.currency,
           address: payerInfo.crypto_data.address
         }
       }
-      // console.log(reqData);
       const result = await axios.post(
         'https://stage-api.onramp.ltd/exchange/fiat/crypto/invoice/new',
         reqData,
@@ -120,6 +119,7 @@ const onrampController = {
           headers: { "x-xco-authorization": "Bearer 3dff8377-e92b-4f66-9d91-3f6042d57aae" }
         })
       const invoice_id = result.data[0].invoice_id
+
       console.log(result.data[0]);
 
       if (invoice_id) {
@@ -128,14 +128,15 @@ const onrampController = {
       } else {
         return res.status(200).send({ state: 'failure', redirectUrl: '' })
       }
-    } catch (err) {
-      console.log(err)
+    } catch (err: any) {
+      console.log("createpay error  ::", err)
       return res.status(200).send({ state: "failure", redirectUrl: '' })
     }
   },
 
   cancelpay: async (req: Request, res: Response) => {
     try {
+      console.log("cancelpay", req.body);
       const orderId = req.body.orderid;
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
       if (payerInfo) {
@@ -146,29 +147,60 @@ const onrampController = {
         return res.status(200).send({ state: "failure" })
       }
     } catch (err: any) {
-      console.log(err)
+      console.log("cancelpay error ::", err)
       return res.status(200).send({ state: "failure", redirectUrl: '' })
     }
   },
 
   checkpay: async (req: Request, res: Response) => {
-    // console.log('checkpay', req.body)
-    const data = req.body;
-    const invoiceID = data.invoice_id;
-    const tx = data.crypto_transfer;
-    const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID } });
-    if (tx && result) {
-      const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
-      if (valid) {
-        await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "completed", tx_hash: tx.tx_hash } });
-      } else {
+    try {
+      console.log('checkpay', req.body)
+      const data = req.body;
+      const invoiceID = data.invoice_id;
+      const tx = data.crypto_transfer;
+      const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID } });
+      if (tx && result) {
+        const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
+        if (valid) {
+          await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "completed", tx_hash: tx.tx_hash } });
+        } else {
+          await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
+        }
+      } else if (result) {
         await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
       }
-    } else if (result) {
-      await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
+      await purchaseServices.paymentNotify(invoiceID, tx);
+      return res.status(200).send(true);
+    } catch (err: any) {
+      console.log("checkpay error", err);
+      return res.status(200).send(true);
     }
-    await purchaseServices.paymentNotify(invoiceID, tx);
-    return res.status(200).send(true);
+  },
+
+  confirmpay: async (req: Request, res: Response) => {
+    try {
+      console.log("checkpay", req.body)
+      const order_id = req.body.order_id;
+      const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: order_id } });
+      console.log("payerinfo  ::", payerInfo)
+      if (!payerInfo) {
+        return res.status(200).send({ state: "failure" })
+      }
+      const redirectUrl = payerInfo.user_redirect_url;
+
+      if (payerInfo.state === "pending") {
+        return res.status(200).send({ state: "pending" })
+      }
+
+      if (payerInfo.state === "completed" && payerInfo.tx_hash) {
+        return res.status(200).send({ state: "success", redirectUrl: redirectUrl })
+      }
+
+      return res.status(200).send({ state: "failure" })
+    } catch (err: any) {
+      console.log("confirmpay error", err);
+      return res.status(200).send({ state: "failure" })
+    }
   }
 }
 
