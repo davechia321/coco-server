@@ -159,7 +159,7 @@ const onrampController = {
       const invoiceID = data.invoice_id;
       const tx = data.crypto_transfer;
       const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID } });
-      if (tx && result) {
+      if (tx && result.state === "pending") {
         const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
         if (valid) {
           await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "completed", tx_hash: tx.tx_hash } });
@@ -196,7 +196,7 @@ const onrampController = {
         return res.status(200).send({ state: "success", redirectUrl: redirectUrl })
       }
 
-      return res.status(200).send({ state: "failure" })
+      return res.status(200).send({ state: "failure", redirectUrl: redirectUrl })
     } catch (err: any) {
       console.log("confirmpay error", err);
       return res.status(200).send({ state: "failure" })
