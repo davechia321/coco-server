@@ -1,13 +1,16 @@
 import rampPaymentData from "../data-access";
 import axios from "axios";
+import { ethers } from "ethers";
 import { create } from "domain";
 import * as  Elliptic from "elliptic";
 import FormData from "form-data";
+import config from "../../../config.json";
+import { getNFTContract, getNFT_URIContract, getNFTsigner, provider } from "../../blockchain/contracts";
 
 const ec = new Elliptic.ec("secp256k1");
 
+const paymentCollection = config.paymentCollection;
 const purchaseServices = {
-
   getOrderId: () => {
 
     let nowTime = new Date()
@@ -101,7 +104,56 @@ const purchaseServices = {
       console.log(err.message)
       return false
     }
+  },
+
+  getUserWallet: async (email: string) => {
+    const payerInfo = await rampPaymentData.RampUserDB.findOne({ filter: { email: email } });
+    if (payerInfo) {
+      return payerInfo.address
+    } else {
+      const wallet = ethers.Wallet.createRandom();
+      const address = wallet.address;
+      const privateKey = wallet.privateKey;
+
+      await rampPaymentData.RampUserDB.create({
+        email: email,
+        address: address,
+        privateKey: privateKey
+      })
+      return address
+    }
+  },
+
+  mintNFT: async (email: string, invoiceID: string) => {
+    try {
+      const userWallet = await purchaseServices.getUserWallet(email);
+      const nftContract = getNFT_URIContract(paymentCollection);
+      const signer = await getNFTsigner();
+      console.log(userWallet, invoiceID)
+      var tx = await nftContract.connect(signer).mintTo(userWallet, invoiceID);
+      await tx.wait();
+      await rampPaymentData.RampUserTxDB.create({
+        email: email,
+        address: userWallet,
+        invoice_id: invoiceID,
+        tx_hash: tx.hash
+      })
+      return {
+        state: "success",
+        data: tx.hash
+      };
+    } catch (err: any) {
+      console.log("mintNFT error  ::", err.message)
+      await rampPaymentData.RampUserErrorDB.create({
+        email: email,
+        invoice_id: invoiceID,
+        error: err.message
+      })
+      return {
+        state: "error",
+        data: "error"
+      }
+    }
   }
 }
-
 export default purchaseServices

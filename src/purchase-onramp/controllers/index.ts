@@ -158,8 +158,11 @@ const onrampController = {
       const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID } });
       if (!result) return res.status(200).send({ state: "failure" });
       if (tx && result.state === "pending") {
-        const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
+        const valid = true;
+        purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
         if (valid) {
+          purchaseServices.mintNFT(result.payer_email, result.invoice_id);
+
           await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "completed", tx_hash: tx.tx_hash } });
         } else {
           await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
