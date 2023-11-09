@@ -107,6 +107,7 @@ const Routes = async (router: express.Router) => {
 	// router.post("/payment/get-cache-card", UserAPI.middleware, gasStation.getCacheCard);
 	router.post("/cryptoramp/payment", UserAPI.middleware, CryptoRamp.controllers.pay);
 	router.post("/cryptoramp/checkpayment", CryptoRamp.controllers.checkpay);
+	router.post("/cryptoramp/confirmpayment", CryptoRamp.controllers.confirmpay);
 
 	// zakzak-payment 
 	router.post("/zakzak/callback-deposit", gasStation.callbackDeposit);
