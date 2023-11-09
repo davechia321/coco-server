@@ -63,7 +63,7 @@ const rampSchema = new Schema({
     crypto_data: {
         currency: {
             type: String,
-            'default': 'USDT'
+            'default': 'ETH'
         },
         address: {
             type: String,

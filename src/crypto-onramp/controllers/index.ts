@@ -1,0 +1,168 @@
+import axios from "axios";
+import * as  Elliptic from "elliptic";
+import { Response, Request, NextFunction } from "express";
+import { createHash } from "crypto";
+import cryptoRampData from "../data-access";
+import cryptoPurchaseService from "../services";
+import { PaylableTokensController } from "../../blockchain/controller";
+import { AdminSettingController } from "../../admin/controller/setting";
+import config from '../../../config.json';
+
+const backend_baseUrl = config.BASE_BACKEND_URL;
+const frontend_baseUrl = config.BASE_FRONTEND_URL;
+const ramp_url = config.RAMPPAYMENT_URL;
+const ramp_api = config.RAMPPAYMENT_API;
+
+const onrampController = {
+
+  pay: async (req: any, res: Response) => {
+    console.log('pay  ::', req.body, req.user)
+    const { cryptocurrency, buyAmount, currency } = req.body;
+    const email = req.user.email;
+    const userAddress = req.user.address;
+    const isMetamask = req.user.isMetamask;
+    const prices = await PaylableTokensController.getPrices(cryptocurrency || "Ethereum");
+    let price;
+    switch (currency) {
+      case "USD":
+        price = prices[0]?.usd;
+        break;
+      case "EUR":
+        price = prices[0]?.eur;
+        break;
+      default:
+        price = prices[0]?.jpy;
+        break;
+    }
+    const exchangeFee = ((await AdminSettingController.getSetting())?.exchangeFee || 1) / 100;
+    // request data
+    const fiat_amount = Number((Number(Number(buyAmount * price).toFixed(0)) * (1 + exchangeFee)).toFixed(0)) * 100;
+    console.log("fiat_amount  ::", fiat_amount)
+    if (fiat_amount < 60) {
+      return res.status(200).send({ state: "failure" })
+    }
+    const now = new Date().getTime();
+    const orderId = cryptoPurchaseService.getOrderId();
+    let address;
+    if (isMetamask) {
+      address = userAddress
+    } else {
+      address = config[`${cryptocurrency}`];
+    }
+
+    await cryptoRampData.CryptoRampDB.create({
+      email: email,
+      crypto_amount: buyAmount,
+      fiat_amount: fiat_amount,
+      user_address: userAddress,
+      metamask: isMetamask,
+      created_date: String(now),
+      payment_ack_url: `${backend_baseUrl}/api/cryptoramp/checkpayment`,
+      callback_url: `${backend_baseUrl}/api/cryptoramp/checkpayment`,
+      cancel_callback: `${backend_baseUrl}/api/cryptoramp/checkpayment`,
+      order_id: orderId,
+      billing_details: {
+        merchant_customer_id: orderId,
+      },
+      crypto_data: {
+        currency: cryptocurrency,
+        address: address
+      }
+    })
+
+    const payerInfo = await cryptoRampData.CryptoRampDB.findOne({ filter: { order_id: orderId } })
+    const user_redirect_url = `${frontend_baseUrl}/check-cryptoramp/${orderId}`;
+
+    const reqData = {
+      fiat_amount: Number(payerInfo.fiat_amount),
+      fiat_currency: payerInfo.fiat_currency,
+      payment_ack_url: payerInfo.payment_ack_url,
+      callback_url: payerInfo.callback_url,
+      cancel_callback: payerInfo.cancel_callback,
+      user_redirect_url: user_redirect_url,
+      timeout_in_sec: payerInfo.timeout_in_sec,
+      offer_skin: payerInfo.offer_skin,
+      billing_details: {
+        merchant_customer_id: payerInfo.billing_details.merchant_customer_id
+      },
+      crypto_data: {
+        currency: payerInfo.crypto_data.currency,
+        address: payerInfo.crypto_data.address
+      }
+    }
+
+    const result = await axios.post(
+      ramp_url,
+      reqData,
+      {
+        headers: { "x-xco-authorization": ramp_api }
+      })
+
+    const invoice_id = result.data[0].invoice_id
+    console.log(result.data[0]);
+    if (invoice_id) {
+      await cryptoRampData.CryptoRampDB.update({ filter: { order_id: orderId }, update: { invoice_id: invoice_id } })
+      return res.status(200).send({ state: "success", redirectUrl: result.data[0].invoice_url })
+    } else {
+      return res.status(200).send({ state: 'failure', redirectUrl: '' })
+    }
+
+  },
+
+  checkpay: async (req: Request, res: Response) => {
+    try {
+      console.log('checkpay', req.body)
+      const data = req.body;
+      const invoiceID = data.invoice_id;
+      const tx = data.crypto_transfer;
+      const result = await cryptoRampData.CryptoRampDB.findOne({ filter: { invoice_id: invoiceID } });
+      if (!result) return res.status(200).send({ state: "failure" });
+      if (tx && result.state === "pending") {
+        const valid = cryptoPurchaseService.validateExpiry(result.timeout_in_sec, result.created_date);
+        if (valid) {
+          await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID }, update: { state: "completed", tx_hash: tx.tx_hash } });
+          if (!result.metamask) {
+            await cryptoPurchaseService.addBalance(invoiceID);
+          }
+        } else {
+          await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
+        }
+      } else if (result.state === "completed") {
+        return res.status(200).send({ state: "failure", message: "conflict invoice id" })
+      } else {
+        await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
+      }
+      return res.status(200).send({ state: "success" });
+    } catch (err: any) {
+      console.log("checkpay error", err);
+      return res.status(200).send({ state: "failure" });
+    }
+  },
+
+  confirmpay: async (req: Request, res: Response) => {
+    try {
+      console.log("confirmpay", req.body)
+      const order_id = req.body.order_id;
+      const payerInfo = await cryptoRampData.CryptoRampDB.findOne({ filter: { order_id: order_id } });
+      if (!payerInfo) {
+        return res.status(200).send({ state: "notfound" })
+      }
+
+      if (payerInfo.state === "pending") {
+        return res.status(200).send({ state: "pending" })
+      }
+
+      if (payerInfo.state === "completed" && payerInfo.tx_hash) {
+        return res.status(200).send({ state: "success" })
+      }
+
+      return res.status(200).send({ state: "failure" })
+    } catch (err: any) {
+      console.log("confirmpay error", err);
+      return res.status(200).send({ state: "failure" })
+    }
+  }
+
+}
+
+export default onrampController 

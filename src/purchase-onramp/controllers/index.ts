@@ -8,6 +8,8 @@ import purchaseServices from "../services";
 
 const backend_baseUrl = config.BASE_BACKEND_URL;
 const frontend_baseUrl = config.BASE_FRONTEND_URL;
+const ramp_baseUrl = config.RAMPPAYMENT_URL;
+const ramp_api = config.RAMPPAYMENT_API;
 
 const onrampController = {
   pay: async (req: Request, res: Response) => {
@@ -89,7 +91,6 @@ const onrampController = {
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
 
       const user_redirect_url = `${frontend_baseUrl}/check-ramppayment/${orderId}`;
-      const card_expiry_date = purchaseServices.getExpiryDate(payerInfo.card_expiry_date);
 
       const reqData = {
         fiat_amount: Number(payerInfo.fiat_amount),
@@ -110,10 +111,10 @@ const onrampController = {
         }
       }
       const result = await axios.post(
-        'https://stage-api.onramp.ltd/exchange/fiat/crypto/invoice/new',
+        ramp_baseUrl,
         reqData,
         {
-          headers: { "x-xco-authorization": "Bearer 3dff8377-e92b-4f66-9d91-3f6042d57aae" }
+          headers: { "x-xco-authorization": ramp_api }
         })
       const invoice_id = result.data[0].invoice_id
 
@@ -172,11 +173,11 @@ const onrampController = {
         await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
       }
 
+      let tx_hash = '';
       if (tx) {
-        await purchaseServices.paymentNotify(invoiceID, tx.tx_hash);
-      } else {
-        await purchaseServices.paymentNotify(invoiceID, '');
+        tx_hash = tx.tx_hash;
       }
+      await purchaseServices.paymentNotify(invoiceID, tx_hash);
       return res.status(200).send({ state: "success" });
     } catch (err: any) {
       console.log("checkpay error", err);

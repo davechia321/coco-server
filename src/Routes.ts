@@ -12,6 +12,7 @@ import { EXRequestController } from "./gasstation/controller";
 import { UserController } from "./user/controller";
 import { Purchase } from "./purchase-zakzak";
 import { PurchaseRamp } from "./purchase-onramp";
+import { CryptoRamp } from "./crypto-onramp";
 
 const Routes = async (router: express.Router) => {
 	setTimeout(() => {
@@ -104,6 +105,8 @@ const Routes = async (router: express.Router) => {
 	// // credit card
 	// router.post("/payment/session-initiate", UserAPI.middleware, gasStation.newRequest);
 	// router.post("/payment/get-cache-card", UserAPI.middleware, gasStation.getCacheCard);
+	router.post("/cryptoramp/payment", UserAPI.middleware, CryptoRamp.controllers.pay);
+	router.post("/cryptoramp/checkpayment", CryptoRamp.controllers.checkpay);
 
 	// zakzak-payment 
 	router.post("/zakzak/callback-deposit", gasStation.callbackDeposit);
