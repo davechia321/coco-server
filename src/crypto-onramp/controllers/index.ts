@@ -14,6 +14,19 @@ const ramp_url = config.RAMPPAYMENT_URL;
 const ramp_api = config.RAMPPAYMENT_API;
 
 const onrampController = {
+  getprice: async (req: Request, res: Response) => {
+    try {
+      const { cryptocurrency } = req.body;
+      const token: any = await PaylableTokensController.findOne({ filter: { symbol: cryptocurrency } });
+      if (!token) {
+        return res.status(200).send({ state: "failure" });
+      }
+      return res.status(200).send({ state: "success", price: token.usd })
+    } catch (err: any) {
+      console.log("cryptoramp getprice error  ::", err.message);
+      return res.status(200).send({ state: "failure" })
+    }
+  },
 
   pay: async (req: any, res: Response) => {
     console.log('pay  ::', req.body, req.user)
