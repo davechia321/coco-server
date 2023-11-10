@@ -7,6 +7,7 @@ import cryptoPurchaseService from "../services";
 import { PaylableTokensController } from "../../blockchain/controller";
 import { AdminSettingController } from "../../admin/controller/setting";
 import config from '../../../config.json';
+import { Console } from "console";
 
 const backend_baseUrl = config.BASE_BACKEND_URL;
 const frontend_baseUrl = config.BASE_FRONTEND_URL;
@@ -23,6 +24,7 @@ const onrampController = {
       if (!token) {
         return res.status(200).send({ state: "failure" });
       }
+      console.log('tokenInfo  ::', token)
       return res.status(200).send({ state: "success", price: token.usd })
     } catch (err: any) {
       console.log("cryptoramp getprice error  ::", err.message);
@@ -50,6 +52,7 @@ const onrampController = {
           price = prices[0]?.jpy;
           break;
       }
+      console.log('price  ::', price)
       const exchangeFee = ((await AdminSettingController.getSetting())?.exchangeFee || 1) / 100;
       // request data
       const fiat_amount = Number((Number(Number(buyAmount * price).toFixed(0)) * (1 + exchangeFee)).toFixed(0)) * 100;
