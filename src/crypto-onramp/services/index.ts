@@ -77,8 +77,10 @@ const cryptoPurchaseService = {
   addBalance: async (invoiceID: String) => {
     const payerInfo = await cryptoRampData.CryptoRampDB.findOne({ filter: { invoice_id: invoiceID } })
     if (payerInfo) {
-      console.log("add balance  ::", [payerInfo.user_address], payerInfo.crypto_data.currency, [payerInfo.crypto_amount])
-      await addUserInternalBalance([payerInfo.user_address], payerInfo.crypto_data.currency, [payerInfo.crypto_amount])
+      const currency = payerInfo.crypto_data.currency
+      const token = await PaylableTokensController.findOne({ filter: { symbol: currency } });
+      console.log('add balance in cryptoramp  ::\n', [payerInfo.user_address], token.address, [payerInfo.crypto_amount]);
+      await addUserInternalBalance([payerInfo.user_address], token.address, [payerInfo.crypto_amount])
     }
   }
 }
