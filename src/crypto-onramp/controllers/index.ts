@@ -20,14 +20,13 @@ const onrampController = {
     try {
       console.log('get price in cryptoramp ::', req.body)
       const { cryptocurrency } = req.body;
-      const token: any = await PaylableTokensController.findOne({ filter: { symbol: cryptocurrency } });
+      const token: any = await PaylableTokensController.findOne({ symbol: cryptocurrency });
       if (!token) {
         return res.status(200).send({ state: "failure" });
       }
       console.log('tokenInfo  ::', token)
       return res.status(200).send({ state: "success", price: token.usd })
     } catch (err: any) {
-      console.log("cryptoramp getprice error  ::", err.message);
       return res.status(200).send({ state: "failure" })
     }
   },
@@ -52,7 +51,6 @@ const onrampController = {
           price = prices[0]?.jpy;
           break;
       }
-      console.log('price  ::', price)
       const exchangeFee = ((await AdminSettingController.getSetting())?.exchangeFee || 1) / 100;
       // request data
       const fiat_amount = Number((Number(Number(buyAmount * price).toFixed(0)) * (1 + exchangeFee)).toFixed(0)) * 100;
