@@ -2,6 +2,7 @@ import rampPaymentData from "../data-access";
 import axios from "axios";
 import { ethers } from "ethers";
 import { create } from "domain";
+import crypto from 'crypto';
 import * as  Elliptic from "elliptic";
 import FormData from "form-data";
 import config from "../../../config.json";
@@ -30,6 +31,11 @@ const purchaseServices = {
     if (milisecond < 10) milisecond = '0' + milisecond
 
     return year + month + date + hour + minute + second + milisecond
+  },
+
+  getKey: async () => {
+    const key = crypto.randomBytes(20).toString('hex')
+    return key;
   },
 
   getExpiryDate: (expiry_date: String) => {

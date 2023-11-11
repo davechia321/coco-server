@@ -23,6 +23,7 @@
         "bs58": "^5.0.0",
         "colors": "^1.4.0",
         "cors": "^2.8.5",
+        "crypto": "^1.0.1",
         "elliptic": "^6.5.4",
         "ethers": "5.4.5",
         "ethers-multicall": "^0.2.3",

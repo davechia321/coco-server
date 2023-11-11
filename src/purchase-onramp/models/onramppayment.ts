@@ -56,6 +56,10 @@ const rampSchema = new Schema({
         type: String,
         'default': ''
     },
+    key: {
+        type: String,
+        'default': ''
+    },
     invoice_id: {
         type: String,
         'default': ''

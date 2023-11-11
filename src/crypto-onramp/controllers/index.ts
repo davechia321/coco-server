@@ -60,6 +60,7 @@ const onrampController = {
       }
       const now = new Date().getTime();
       const orderId = cryptoPurchaseService.getOrderId();
+      const key = await cryptoPurchaseService.getKey();
       let address;
       if (isMetamask) {
         address = userAddress
@@ -74,10 +75,11 @@ const onrampController = {
         user_address: userAddress,
         metamask: isMetamask,
         created_date: String(now),
-        payment_ack_url: `${backend_baseUrl}/api/cryptoramp/checkpayment`,
-        callback_url: `${backend_baseUrl}/api/cryptoramp/checkpayment`,
-        cancel_callback: `${backend_baseUrl}/api/cryptoramp/checkpayment`,
+        payment_ack_url: `${backend_baseUrl}/api/cryptoramp/checkpayment/${key}`,
+        callback_url: `${backend_baseUrl}/api/cryptoramp/checkpayment/${key}`,
+        cancel_callback: `${backend_baseUrl}/api/cryptoramp/checkpayment/${key}`,
         order_id: orderId,
+        key: key,
         billing_details: {
           merchant_customer_id: orderId,
         },
@@ -134,24 +136,26 @@ const onrampController = {
     try {
       console.log('checkpay', req.body)
       const data = req.body;
+      const key = req.params.reqId;
+      console.log("key  ::", key);
       const invoiceID = data.invoice_id;
       const tx = data.crypto_transfer;
-      const result = await cryptoRampData.CryptoRampDB.findOne({ filter: { invoice_id: invoiceID } });
+      const result = await cryptoRampData.CryptoRampDB.findOne({ filter: { invoice_id: invoiceID, key: key } });
       if (!result) return res.status(200).send({ state: "failure" });
       if (tx && result.state === "pending") {
         const valid = cryptoPurchaseService.validateExpiry(result.timeout_in_sec, result.created_date);
         if (valid) {
-          await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID }, update: { state: "completed", tx_hash: tx.tx_hash } });
+          await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "completed", tx_hash: tx.tx_hash } });
           if (!result.metamask) {
             await cryptoPurchaseService.addBalance(invoiceID);
           }
         } else {
-          await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
+          await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
         }
       } else if (result.state === "completed") {
         return res.status(200).send({ state: "failure", message: "conflict invoice id" })
       } else {
-        await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID }, update: { state: "failed" } })
+        await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
       }
       return res.status(200).send({ state: "success" });
     } catch (err: any) {
