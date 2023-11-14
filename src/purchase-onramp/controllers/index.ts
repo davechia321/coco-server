@@ -165,7 +165,7 @@ const onrampController = {
       if (tx && result.state === "pending") {
         const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
         if (valid) {
-          // purchaseServices.mintNFT(result.payer_email, result.invoice_id);
+          purchaseServices.mintNFT(result.payer_email, result.invoice_id);
 
           await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "completed", tx_hash: tx.tx_hash } });
         } else {
