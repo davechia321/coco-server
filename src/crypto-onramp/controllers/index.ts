@@ -109,6 +109,7 @@ const onrampController = {
           address: payerInfo.crypto_data.address
         }
       }
+      console.log("reqData  :::", reqData);
 
       const result = await axios.post(
         ramp_url,
