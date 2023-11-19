@@ -27,6 +27,12 @@ const create = async (req: Request | any, res: Response) => {
 			return res.status(200).send({ message: "exists same slugurl" });
 		}
 		if (isMetamask === "1" && address && hash) {
+			const coverImageHash = await addToIpfs(req.files?.coverImage?.data);
+			const coverImage = Config.IPFS_BASEURL + coverImageHash;
+			const imageHash = await addToIpfs(req.files?.image?.data);
+			const collectionImage = Config.IPFS_BASEURL + imageHash;
+			handleCollectionImage = collectionImage;
+			handleCoverImage = coverImage;
 			caAddress = address;
 			const ca = getNFTContract(address);
 			const _name = await ca.name();
