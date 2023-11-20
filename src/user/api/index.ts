@@ -768,7 +768,6 @@ const changeAvatar = async (req: Request | any, res: Response) => {
 		const { address } = req.body;
 		let resultHash = await addToIpfs(req.files.avatarImage?.data);
 		var avatarImg = config.IPFS_BASEURL + resultHash;
-		
 		await UserController.update({
 			filter: { address: address, },
 			update: { avatar_img: avatarImg }

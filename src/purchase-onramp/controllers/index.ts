@@ -195,12 +195,12 @@ const onrampController = {
       const order_id = req.body.order_id;
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: order_id } });
       if (!payerInfo) {
-        return res.status(200).send({ state: "failure" })
+        return res.status(200).send({ state: "error" })
       }
       const redirectUrl = payerInfo.user_redirect_url;
 
       if (payerInfo.state === "pending") {
-        return res.status(200).send({ state: "pending" })
+        return res.status(200).send({ state: "pending", redirectUrl: redirectUrl })
       }
 
       if (payerInfo.state === "completed" && payerInfo.tx_hash) {
@@ -210,7 +210,7 @@ const onrampController = {
       return res.status(200).send({ state: "failure", redirectUrl: redirectUrl })
     } catch (err: any) {
       console.log("confirmpay error", err);
-      return res.status(200).send({ state: "failure" })
+      return res.status(200).send({ state: "error" })
     }
   }
 }
