@@ -1,7 +1,6 @@
 import axios from "axios";
 import * as  Elliptic from "elliptic";
 import { Response, Request, NextFunction } from "express";
-import { createHash } from "crypto";
 import rampPaymentData from "../data-access";
 import config from '../../../config.json';
 import purchaseServices from "../services";

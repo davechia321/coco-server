@@ -1,5 +1,4 @@
 import axios from "axios";
-import * as  Elliptic from "elliptic";
 import { Response, Request, NextFunction } from "express";
 import { createHash } from "crypto";
 import cryptoRampData from "../data-access";
@@ -7,7 +6,6 @@ import cryptoPurchaseService from "../services";
 import { PaylableTokensController } from "../../blockchain/controller";
 import { AdminSettingController } from "../../admin/controller/setting";
 import config from '../../../config.json';
-import { Console } from "console";
 
 const backend_baseUrl = config.BASE_BACKEND_URL;
 const frontend_baseUrl = config.BASE_FRONTEND_URL;
@@ -149,6 +147,7 @@ const onrampController = {
           await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "completed", tx_hash: tx.tx_hash } });
           if (!result.metamask) {
             await cryptoPurchaseService.addBalance(invoiceID);
+            await cryptoPurchaseService.addAlert(result.user_address, result.crypto_amount, result.crypto_data.currency)
           }
         } else {
           await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
