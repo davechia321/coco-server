@@ -30,7 +30,7 @@ const cryptoPurchaseService = {
     return year + month + date + hour + minute + second + milisecond
   },
 
-  getKey: async () => {
+  getKey: () => {
     const key = crypto.randomBytes(20).toString('hex')
     return key;
   },
@@ -71,6 +71,25 @@ const cryptoPurchaseService = {
       tokenId: null,
       img: "balance"
     })
+  },
+
+  getCustomerID: async (address: string) => {
+    try {
+      console.log(address);
+      const userInfo = await cryptoRampData.CryptoRampUserDB.findOne({ filter: { address: address } });
+      if (userInfo) {
+        return userInfo.customer_id;
+      }
+      const customer_id = cryptoPurchaseService.getKey();
+      await cryptoRampData.CryptoRampUserDB.create({
+        address: address,
+        customer_id: customer_id
+      })
+      return customer_id;
+    } catch (err: any) {
+      console.log("getCustomerID error  ::", err.message);
+      return '';
+    }
   }
 }
 

@@ -65,6 +65,7 @@ const onrampController = {
       } else {
         address = config[`${cryptocurrency}`];
       }
+      const customer_id = await cryptoPurchaseService.getCustomerID(userAddress);
 
       await cryptoRampData.CryptoRampDB.create({
         email: email,
@@ -79,7 +80,7 @@ const onrampController = {
         order_id: orderId,
         key: key,
         billing_details: {
-          merchant_customer_id: orderId,
+          merchant_customer_id: customer_id,
         },
         crypto_data: {
           currency: cryptocurrency,

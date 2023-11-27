@@ -28,6 +28,8 @@ const onrampController = {
       if (!tempAmount || tempAmount < 6000) {
         throw new Error("amountOfMoney invalid");
       }
+      const userAddress = await purchaseServices.getUserWallet(email);
+      const customer_id = await purchaseServices.getCustomerID(userAddress);
 
       const reqData = {
         user_id: userId,
@@ -36,7 +38,10 @@ const onrampController = {
         transaction_id: transactionId,
         fiat_amount: tempAmount,
         user_redirect_url: redirectUrl,
-        webhook_url: webhookUrl
+        webhook_url: webhookUrl,
+        billing_details: {
+          merchant_customer_id: customer_id,
+        }
       }
       await rampPaymentData.RampPaymentDB.create(reqData);
       const tempUrl = frontend_baseUrl + '/create-ramppayment/' + reqid;
@@ -75,6 +80,7 @@ const onrampController = {
       if (!orderInfo) {
         return res.status(200).send({ state: "failure" })
       }
+
       await rampPaymentData.RampPaymentDB.update({
         filter: { order_id: orderId },
         update: {
@@ -82,10 +88,7 @@ const onrampController = {
           payment_ack_url: `${backend_baseUrl}/api/purchase/checkpayment/${key}`,
           callback_url: `${backend_baseUrl}/api/purchase/checkpayment/${key}`,
           cancel_callback: `${backend_baseUrl}/api/purchase/checkpayment/${key}`,
-          key: key,
-          billing_details: {
-            merchant_customer_id: orderId,
-          }
+          key: key
         }
       })
 

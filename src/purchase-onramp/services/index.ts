@@ -7,6 +7,7 @@ import * as  Elliptic from "elliptic";
 import FormData from "form-data";
 import config from "../../../config.json";
 import { getNFTContract, getNFT_URIContract, getNFTsigner, provider } from "../../blockchain/contracts";
+import cryptoRampData from "../../crypto-onramp/data-access";
 
 const ec = new Elliptic.ec("secp256k1");
 
@@ -33,7 +34,7 @@ const purchaseServices = {
     return year + month + date + hour + minute + second + milisecond
   },
 
-  getKey: async () => {
+  getKey: () => {
     const key = crypto.randomBytes(20).toString('hex')
     return key;
   },
@@ -109,6 +110,24 @@ const purchaseServices = {
     } catch (err) {
       console.log(err.message)
       return false
+    }
+  },
+
+  getCustomerID: async (address: string) => {
+    try {
+      const userInfo = await cryptoRampData.CryptoRampUserDB.findOne({ filter: { address: address } });
+      if (userInfo) {
+        return userInfo.customer_id;
+      }
+      const customer_id = purchaseServices.getKey();
+      await cryptoRampData.CryptoRampUserDB.create({
+        address: address,
+        customer_id: customer_id
+      })
+      return customer_id;
+    } catch (err: any) {
+      console.log("getCustomerID error  ::", err.message);
+      return '';
     }
   },
 

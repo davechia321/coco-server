@@ -1,7 +1,9 @@
 import CryptoRampModel from "./cryptoramp";
+import CryptoRampUserModel from "./cryptorampuser";
 
 const cryptoRampModel = {
-    CryptoRampModel
+    CryptoRampModel,
+    CryptoRampUserModel
 }
 
 export default cryptoRampModel;
