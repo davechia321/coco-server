@@ -91,7 +91,7 @@ const onrampController = {
       const payerInfo = await cryptoRampData.CryptoRampDB.findOne({ filter: { order_id: orderId } })
       const user_redirect_url = `${frontend_baseUrl}/check-cryptoramp/${orderId}`;
 
-      const reqData = {
+      const reqData: any = {
         fiat_amount: Number(payerInfo.fiat_amount),
         fiat_currency: payerInfo.fiat_currency,
         payment_ack_url: payerInfo.payment_ack_url,
@@ -107,6 +107,9 @@ const onrampController = {
           currency: payerInfo.crypto_data.currency,
           address: payerInfo.crypto_data.address
         }
+      }
+      if (!isMetamask) {
+        reqData.billing_details.payer_email = payerInfo.email;
       }
       console.log("reqData  :::", reqData);
 
