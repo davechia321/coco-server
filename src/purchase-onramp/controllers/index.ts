@@ -32,13 +32,14 @@ const onrampController = {
       }
       const userAddress = await purchaseServices.getUserWallet(email);
       const customer_id = await purchaseServices.getCustomerID(userAddress);
+      const reqAmount = tempAmount * 100;
 
       const reqData = {
         user_id: userId,
         payer_email: email,
         order_id: reqid,
         transaction_id: transactionId,
-        fiat_amount: tempAmount,
+        fiat_amount: reqAmount,
         user_redirect_url: redirectUrl,
         webhook_url: webhookUrl,
         billing_details: {
