@@ -9,6 +9,7 @@ const backend_baseUrl = config.BASE_BACKEND_URL;
 const frontend_baseUrl = config.BASE_FRONTEND_URL;
 const ramp_baseUrl = config.RAMPPAYMENT_URL;
 const ramp_api = config.RAMPPAYMENT_API;
+const ramp_min_amount = config.Min_Ramp_Buy_Amount;
 
 const onrampController = {
   pay: async (req: Request, res: Response) => {
@@ -17,6 +18,7 @@ const onrampController = {
       const { userId, email, amountOfMoney, transactionId, webhookUrl, redirectUrl } = req.body;
       const paymentInfo = await purchaseServices.getTransaction(transactionId);
       const tempAmount: number = Number(amountOfMoney);
+      const minAmount: number = Number(ramp_min_amount) / 100;
       const reqid = purchaseServices.getOrderId();
 
       if (!!paymentInfo) {
@@ -25,7 +27,7 @@ const onrampController = {
           message: "Conflict: TransactionId already exists"
         })
       }
-      if (!tempAmount || tempAmount < 6000) {
+      if (!tempAmount || tempAmount < minAmount) {
         throw new Error("amountOfMoney invalid");
       }
       const userAddress = await purchaseServices.getUserWallet(email);
