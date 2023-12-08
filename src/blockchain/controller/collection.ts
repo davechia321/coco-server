@@ -42,6 +42,19 @@ export const CollectionsController = {
 			}
 		}
 	},
+	findName: async (name: string) => {
+		const collection = await Collections.aggregate([
+			{
+				$match: {
+					$expr: {
+						$eq: ["$metadata.name", name]
+					}
+				}
+			}
+		])
+		if (collection) return true;
+		return false
+	},
 	update: async (filter: any, newData: any) => {
 		// don't update address
 		const updateData = { ...newData };

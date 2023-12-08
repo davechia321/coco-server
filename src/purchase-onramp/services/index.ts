@@ -8,6 +8,17 @@ import FormData from "form-data";
 import config from "../../../config.json";
 import { getNFTContract, getNFT_URIContract, getNFTsigner, provider } from "../../blockchain/contracts";
 import cryptoRampData from "../../crypto-onramp/data-access";
+import BlockchainService from "../../blockchain/services";
+import { supportChainId } from "../../blockchain/contracts/providers";
+import { nftContractGasEstimate, nftContractDeploy, getIdByHash, ZeroAddress } from "../../utils/blockchain";
+import { GasController } from "../../blockchain/controller";
+import { nftEventHandler } from "../../blockchain/handlers";
+import { CollectionsController, CollectionCacheController } from "../../blockchain/controller";
+import { Now, addToIpfs, getValidHttpUrl } from "../../utils";
+import { network } from "../../blockchain/contracts/providers";
+import user from "../../user/controller/user";
+import { UserController } from "../../user/controller";
+
 
 const ec = new Elliptic.ec("secp256k1");
 
@@ -133,8 +144,11 @@ const purchaseServices = {
 
   getUserWallet: async (email: string) => {
     const payerInfo = await rampPaymentData.RampUserDB.findOne({ filter: { email: email } });
+    const userInfo: any = await UserController.find({ filter: { email: email } });
     if (payerInfo) {
       return payerInfo.address
+    } else if (!!userInfo) {
+      return userInfo[0].address
     } else {
       const wallet = ethers.Wallet.createRandom();
       const address = wallet.address;
@@ -157,6 +171,102 @@ const purchaseServices = {
       console.log(userWallet, invoiceID)
       var tx = await nftContract.connect(signer).mintTo(userWallet, invoiceID);
       await tx.wait();
+
+      const imgHash = config.NFTimage
+      const name = config.NFTname;
+      const collection = config.NFTcollection;
+      const attributes = [{ "key": "invoice_id", "value": `${invoiceID}` }];
+
+      const metadata = {
+        name: name,
+        collection: collection,
+        description: "",
+        external_url: "",
+        image: imgHash,
+        attributes: attributes
+      }
+      const metaHash = await addToIpfs(JSON.stringify(metadata)) as string;
+      const tokenUrl = getValidHttpUrl(metaHash)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
+      let id = getIdByHash(metaHash)
+      id = ethers.BigNumber.from("0x" + id).toString()
+
+      const metaData = {
+        nftCollection: collection,
+        id: id,
+        metaHash: tokenUrl,
+        reacts: [],
+        views: 0,
+        favs: 0,
+        name: name,
+        description: "",
+        image: imgHash,
+        coverImage: imgHash,
+        externalSite: "",
+        attributes: attributes,
+        updatedBlockNum: 0,
+        error: "",
+        network: network
+      }
+      const item = {
+        nftCollection: collection,
+        id: id,
+        owner: userWallet,
+        creator: userWallet,
+        pick: false,
+        hide: false,
+        onChain: false
+      }
+      const marketData = {
+        nftCollection: collection,
+        id: id,
+        acceptedToken: "ETH",
+        price: 0,
+        saleType: "",
+        owner: userWallet,
+        multiple: false,
+        expiredTime: 0,
+        isDigital: true,
+        isCopyright: true,
+        isRight: true,
+        updatedBlockNum: 0,
+      }
+      const orderBook = {
+        nftCollection: collection,
+        id: id,
+        type: "",
+        acceptedToken: "ETH",
+        price: 0,
+        owner: userWallet,
+        bidders: [],
+        startTime: 0,
+        endTime: 0,
+        created: Now(),
+        updatedBlockNum: 0,
+      }
+      const nftActive = {
+        nftCollection: collection,
+        tokenid: id,
+        type: "Created",
+        params: [
+          {
+            type: "from",
+            value: ZeroAddress
+          },
+          {
+            type: "to",
+            value: userWallet
+          },
+          {
+            type: "created",
+            value: Now()
+          }
+        ],
+        check: false,
+        txHash: tokenUrl,
+        created: Now()
+      }
+      await BlockchainService.lazyMintCreate(metaData, item, marketData, orderBook, nftActive);
+
       await rampPaymentData.RampUserTxDB.create({
         email: email,
         address: userWallet,
@@ -179,6 +289,78 @@ const purchaseServices = {
         data: "error"
       }
     }
-  }
+  },
+
+  // createCollection: async (address: string) => {
+  //   const name = "PaymentNFT";
+  //   const privateKey = "admin";
+  //   const { gasPrice, gasFee } = await nftContractGasEstimate({ privateKey: privateKey, name: name });
+  //   await GasController.create({
+  //     gasPrice: gasPrice,
+  //     collectionGas: gasFee,
+  //     chainId: supportChainId,
+  //     lasttime: Now()
+  //   })
+  //   const contract = await nftContractDeploy({ privateKey: privateKey, name: name });
+  //   const caAddress = contract?.address;
+  //   if (!contract) return { state: "error", message: "deploy error" }
+  //   const newCollectionData: Collection = {
+  //     address: caAddress,
+  //     owner: address,
+  //     isLazyMint: false,
+  //     fee: 0.5,
+  //     pick: false,
+  //     error: '',
+  //     category: [],
+  //     url: "",
+  //     metadata: {
+  //       name: name,
+  //       description: "",
+  //       image: "",
+  //       coverImage: "",
+  //       links: [
+  //         {
+  //           name: "website",
+  //           link: "",
+  //         },
+  //         {
+  //           name: "twitter",
+  //           link: ""
+  //         },
+  //         {
+  //           name: "discord",
+  //           link: ""
+  //         },
+  //         {
+  //           name: "instagram",
+  //           link: ""
+  //         },
+  //       ]
+  //     },
+  //     created: Now(),
+  //     items: 0,
+  //     owners: 0,
+  //     volume: 0,
+  //     volumeJpy: 0,
+  //     floor: 0,
+  //     bestoffer: 0,
+  //   };
+  //   await CollectionsController.create(newCollectionData);
+  //   await CollectionCacheController.create({
+  //     address: caAddress,
+  //     items: 0,
+  //     owners: 0,
+  //     volume: 0,
+  //     volumeJpy: 0,
+  //     floor: 0,
+  //     bestoffer: 0,
+  //   })
+  //   nftEventHandler(caAddress);
+  // },
+
+  // getCollection: async (name: string) => {
+  //   const collection = await CollectionsController.findName(name);
+  //   return collection;
+  // }
 }
 export default purchaseServices

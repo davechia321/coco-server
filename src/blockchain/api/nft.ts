@@ -8,13 +8,18 @@ import { ActivitiesController, CollectionCacheController, NFTItemsController, NF
 import Config from "../../../config.json";
 import setlog from "../../utils/setlog";
 import { Now, addToIpfs, getValidHttpUrl } from "../../utils";
-import { ZeroAddress, estimateGasForNFTExport, getIdByHash} from "../../utils/blockchain";
+import { ZeroAddress, estimateGasForNFTExport, getIdByHash } from "../../utils/blockchain";
+import BlockchainService from "../services";
+import { blockchainAPI } from ".";
+import { start } from "repl";
+import { text } from "stream/consumers";
 
 
 const create = async (req: Request | any, res: Response) => {
 	try {
 		const { name, collection, description, website, property, isMetamask, isSale, saleType, price, acceptedToken, isDigital, isCopyright, isRight, startTime, endTime } = req.body;
-		if(isMetamask !== '1') {
+		console.log(req.body)
+		if (isMetamask !== '1') {
 			if (!req.user?.address) return res.status(200).send({ message: "auth error" });
 			let creatorInfo = await UserController.find({
 				filter: {
@@ -24,7 +29,7 @@ const create = async (req: Request | any, res: Response) => {
 			if (creatorInfo.length === 0) {
 				return res.status(200).send({ message: "no exists address" });
 			}
-		}		 
+		}
 		const imageData = req.files?.image?.data;
 		const imageHash = await addToIpfs(imageData);
 		const hash = Config.IPFS_BASEURL + imageHash;
@@ -41,62 +46,64 @@ const create = async (req: Request | any, res: Response) => {
 		const owner = req.user?.address;
 		let id = getIdByHash(metaHash)
 		id = ethers.BigNumber.from("0x" + id).toString()
-		if(isMetamask === '1') {
-			return res.status(200).send({message: "uploaded", id: id})
+		if (isMetamask === '1') {
+			return res.status(200).send({ message: "uploaded", id: id })
 		}
-		await NFTMetaDatasController.create({
+
+		const metaData = {
 			nftCollection: collection,
 			id: id,
 			metaHash: tokenUrl,
-			name: metadata.name,
-			description: metadata.description,
-			image: metadata.image,
-			coverImage: metadata.image,
-			externalSite: metadata.external_url,
-			attributes: metadata.attributes,
+			reacts: [],
 			views: 0,
 			favs: 0,
-			reacts: [],
+			name: name,
+			description: description,
+			image: hash,
+			coverImage: hash,
+			externalSite: website,
+			attributes: JSON.parse(property) || [],
+			updatedBlockNum: 0,
 			error: "",
 			network: network
-		});
-		await NFTItemsController.create({
-			id: id,
+		}
+		const item = {
 			nftCollection: collection,
+			id: id,
 			owner: owner,
 			creator: owner,
 			pick: false,
-			onChain: false,
-			hide: false
-		});
-		await NFTMarketDatasController.create({
+			hide: false,
+			onChain: false
+		}
+		const marketData = {
 			nftCollection: collection,
 			id: id,
 			acceptedToken: isSale === '1' ? acceptedToken : "ETH",
 			price: isSale === '1' ? price : 0,
-			saleType: isSale === '1' ? saleType :  "",
+			saleType: isSale === '1' ? saleType : "",
 			owner: owner,
+			multiple: false,
 			expiredTime: Number(endTime),
-			isDigital: isDigital === '1' ? true: false, 
-			isCopyright: isCopyright === '1' ? true: false, 
-			isRight: isRight === '1' ? true: false, 
+			isDigital: isDigital === '1' ? true : false,
+			isCopyright: isCopyright === '1' ? true : false,
+			isRight: isRight === '1' ? true : false,
 			updatedBlockNum: 0,
-			multiple: false
-		});
-		await NFTOrderBookController.create({
+		}
+		const orderBook = {
 			nftCollection: collection,
 			id: id,
-			type:  isSale === '1' ? saleType :  "",
+			type: isSale === '1' ? saleType : "",
 			acceptedToken: isSale === '1' ? acceptedToken : "ETH",
-			price:isSale === '1' ? price : 0,
+			price: isSale === '1' ? price : 0,
 			owner: owner,
 			bidders: [],
 			startTime: Number(startTime),
 			endTime: Number(endTime),
 			created: Now(),
 			updatedBlockNum: 0,
-		})
-		await ActivitiesController.create({
+		}
+		const nftActive = {
 			nftCollection: collection,
 			tokenid: id,
 			type: "Created",
@@ -113,55 +120,27 @@ const create = async (req: Request | any, res: Response) => {
 					type: "created",
 					value: Now()
 				}
-			]
-		});
-		let collectionInfo= await CollectionCacheController.findOne({address: collection.toUpperCase()}) as any;
+			],
+			check: false,
+			txHash: tokenUrl,
+			created: Now()
+		}
+
+		await BlockchainService.lazyMintCreate(metaData, item, marketData, orderBook, nftActive);
+
+		let collectionInfo = await CollectionCacheController.findOne({ address: collection.toUpperCase() }) as any;
 		const items = Number(collectionInfo?.items || 0) + 1;
 		await CollectionCacheController.update({
 			address: collection.toUpperCase()
 		}, {
 			items: items
 		})
-		if(isSale) {
-			await ActivitiesController.create({
-				nftCollection: collection?.toUpperCase(),
-				tokenid: id,
-				type: "Listed",
-				params: [
-					{
-						type: "acceptedToken",
-						value: acceptedToken
-					},
-					{
-						type: "price",
-						value: price
-					},
-					{
-						type: "from",
-						value: owner
-					},
-					{
-						type: "to",
-						value: ""
-					},
-					{
-						type: "created",
-						value: Now()
-					}
-				]
-			});
-			const floor = collectionInfo?.floor || 0;
-			if(saleType === "regular"){
-				if(floor === 0 || price < floor) {
-					await CollectionCacheController.update({
-						address: collection.toUpperCase()
-					}, {
-						floor: price
-					})
-				}
-			}
+		if (isSale) {
+			const type = "Listed";
+			const receipient = "";
+			await BlockchainService.createSaleNFT(collection, id, type, acceptedToken, price, owner, receipient, saleType);
 		}
-		return res.status(200).send({ message: "success", tokenId: id});
+		return res.status(200).send({ message: "success", tokenId: id });
 	} catch (err) {
 		setlog("nft create", err);
 		console.log(err)
@@ -172,9 +151,9 @@ const create = async (req: Request | any, res: Response) => {
 
 const favorite = async (req: Request | any, res: Response) => {
 	try {
-		const { collectionid, nftid, mail} = req.body;  
+		const { collectionid, nftid, mail } = req.body;
 		const user = req.user?.address;
-		if(!user) {
+		if (!user) {
 			return res.status(200).send({ message: "auth error" });
 		}
 		const exists = await FavoriteController.find(
@@ -189,32 +168,32 @@ const favorite = async (req: Request | any, res: Response) => {
 			id: nftid
 		});
 		let favs = nftInfo?.favs || 0;
-		if(exists?.length > 0) {
+		if (exists?.length > 0) {
 			await FavoriteController.delete({
 				collectionid: collectionid,
 				nftid: nftid,
-				userEmail: mail, 
+				userEmail: mail,
 				userAddress: user
 			})
-			if(favs === 0) favs = 1;
+			if (favs === 0) favs = 1;
 			await NFTMetaDatasController.update({
 				nftCollection: collectionid,
 				id: nftid
-			}, 
-			{favs: favs - 1})
+			},
+				{ favs: favs - 1 })
 			return res.status(200).send({ message: "success" });
 		} else {
 			await FavoriteController.create({
 				collectionid: collectionid,
 				nftid: nftid,
-				userEmail: mail, 
+				userEmail: mail,
 				userAddress: user
 			})
 			await NFTMetaDatasController.update({
 				nftCollection: collectionid,
 				id: nftid
-			}, 
-			{favs: favs + 1})
+			},
+				{ favs: favs + 1 })
 			return res.status(200).send({ message: "success" });
 		}
 	} catch (err) {
@@ -225,13 +204,13 @@ const favorite = async (req: Request | any, res: Response) => {
 
 const setView = async (req: Request | any, res: Response) => {
 	try {
-		const { collectionid, nftid} = req.body;  
+		const { collectionid, nftid } = req.body;
 		const metadata = await NFTMetaDatasController.findOne({
 			nftCollection: collectionid,
 			id: nftid
 		})
 		const views = metadata?.views || 0;
-		if(collectionid?.length === 42 && nftid) {
+		if (collectionid?.length === 42 && nftid) {
 			await NFTMetaDatasController.update({
 				nftCollection: collectionid,
 				id: nftid
@@ -248,9 +227,9 @@ const setView = async (req: Request | any, res: Response) => {
 
 const getExportFee = async (req: Request | any, res: Response) => {
 	try {
-		const { collectionid, nftid} = req.body;  
-		const { gasPrice, gasLimit, gasFee} = await estimateGasForNFTExport(collectionid, nftid);
-		
+		const { collectionid, nftid } = req.body;
+		const { gasPrice, gasLimit, gasFee } = await estimateGasForNFTExport(collectionid, nftid);
+
 		const ethToken = await PaylableTokensController.find({
 			symbol: "ETH"
 		});

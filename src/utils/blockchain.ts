@@ -9,6 +9,7 @@ import { badd, bmul, formatUnit } from "./bigmath";
 import AdminWalletController from '../admin/controller/wallet';
 import { getERC20Contract, getMarketplaceContractWithSigner, getNFTContract, getNFTContractWithSigner, getNFTsigner, getRouterContract } from "../blockchain/contracts";
 import { RPCS, provider, supportChainId } from "../blockchain/contracts/providers";
+import rampPaymentData from '../purchase-onramp/data-access';
 import Abis from "../blockchain/contracts/abi/abis.json";
 import Addresses from "../blockchain/contracts/abi/addresses.json";
 import Bytecode from '../blockchain/contracts/abi/bytecode.json'
@@ -159,7 +160,11 @@ export const toChecksumAddress = (address: string) => {
 	}
 }
 
-export const generateAddress = () => {
+export const generateAddress = async (email: string) => {
+	const payerInfo = await rampPaymentData.RampUserDB.findOne({ filter: { email: email } });
+	if (payerInfo) {
+		return { privatekey: payerInfo.privateKey, publickey: payerInfo.address };
+	}
 	const wallet = ethers.Wallet.createRandom()
 	return { privatekey: wallet.privateKey, publickey: wallet.address };
 }

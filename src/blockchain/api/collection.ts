@@ -10,19 +10,19 @@ import { ZeroAddress, getTransaction, nftContractDeploy, nftContractGasEstimate,
 import Config from "../../../config.json";
 import setlog from "../../utils/setlog";
 import { Now, addToIpfs } from "../../utils";
+import BlockchainService from "../services";
 
 const create = async (req: Request | any, res: Response) => {
 	try {
 		const { name, slugurl, description, categori, url, pick, fee, twitter, discord, instagram, creator, address, hash, isMetamask, cover_image, collection_image } = req.body;
-		let caAddress = null;
+		// let caAddress = null;
 		const existsCollection = await CollectionsController.find({
 			url: slugurl
 		})
 
-		let handleCollectionImage = collection_image;
-		let handleCoverImage = cover_image;
+		// let handleCollectionImage = collection_image;
+		// let handleCoverImage = cover_image;
 
-		console.log('create_collection::', 1)
 		if (existsCollection?.length > 0) {
 			return res.status(200).send({ message: "exists same slugurl" });
 		}
@@ -31,22 +31,42 @@ const create = async (req: Request | any, res: Response) => {
 			const coverImage = Config.IPFS_BASEURL + coverImageHash;
 			const imageHash = await addToIpfs(req.files?.image?.data);
 			const collectionImage = Config.IPFS_BASEURL + imageHash;
-			handleCollectionImage = collectionImage;
-			handleCoverImage = coverImage;
-			caAddress = address;
-			const ca = getNFTContract(address);
-			const _name = await ca.name();
-			if (_name.toUpperCase() !== name?.toUpperCase()) {
-				return res.status(200).send({ message: "No contract creator" });
+			const userAddress = req.user.address;
+			const data = {
+				name: name,
+				slugurl: slugurl,
+				description: description,
+				categori: categori,
+				url: url,
+				pick: pick,
+				fee: fee,
+				twitter: twitter,
+				discord: discord,
+				instagram: instagram,
+				creator: creator,
+				address: address,
+				userAddress: userAddress,
+				hash: hash,
+				handleCollectionImage: collectionImage,
+				handleCoverImage: coverImage
 			}
-			const tx = await getTransaction(hash)
-			if (tx) {
-				if (tx?.from?.toUpperCase() != req.user?.address?.toUpperCase()) {
-					return res.status(200).send({ message: "No contract creator" });
-				}
-			} else {
-				return res.status(200).send({ message: "No contract creator" });
-			}
+			await BlockchainService.createCollectionMetamask(data);
+			// handleCollectionImage = collectionImage;
+			// handleCoverImage = coverImage;
+			// caAddress = address;
+			// const ca = getNFTContract(address);
+			// const _name = await ca.name();
+			// if (_name.toUpperCase() !== name?.toUpperCase()) {
+			// 	return res.status(200).send({ message: "No contract creator" });
+			// }
+			// const tx = await getTransaction(hash)
+			// if (tx) {
+			// 	if (tx?.from?.toUpperCase() != req.user?.address?.toUpperCase()) {
+			// 		return res.status(200).send({ message: "No contract creator" });
+			// 	}
+			// } else {
+			// 	return res.status(200).send({ message: "No contract creator" });
+			// }
 		} else if (isMetamask == "0") {
 			let creatorInfo = await UserController.find({
 				filter: {
@@ -62,126 +82,145 @@ const create = async (req: Request | any, res: Response) => {
 				const coverImage = Config.IPFS_BASEURL + coverImageHash;
 				const imageHash = await addToIpfs(req.files?.image?.data);
 				const collectionImage = Config.IPFS_BASEURL + imageHash;
-				handleCollectionImage = collectionImage;
-				handleCoverImage = coverImage;
 
-				const privateKey = "admin";
-				const { gasPrice, gasFee } = await nftContractGasEstimate({ privateKey: privateKey, name: name });
-				await GasController.create({
-					gasPrice: gasPrice,
-					collectionGas: gasFee,
-					chainId: supportChainId,
-					lasttime: Now()
-				})
-				const balances = creatorInfo?.balances;
-				const ethBalance = balances?.find((b) => { return b.address === ZeroAddress })?.balance || 0;
-				if (Number(ethBalance) < Number(gasFee)) {
-					return res.status(200).send({ message: "out of gas" });
+				const data = {
+					name: name,
+					slugurl: slugurl,
+					description: description,
+					categori: categori,
+					url: url,
+					pick: pick,
+					fee: fee,
+					twitter: twitter,
+					discord: discord,
+					instagram: instagram,
+					creator: creator,
+					address: address,
+					hash: hash,
+					handleCollectionImage: collectionImage,
+					handleCoverImage: coverImage
 				}
-				const contract = await nftContractDeploy({ privateKey: privateKey, name: name });
-				caAddress = contract?.address;
-				if (!contract) return res.status(200).send({ message: "deploy error" });
-				//minus fee of creator
-				let newBalance = [], flag = false;
-				balances?.forEach(element => {
-					if (element?.address != ZeroAddress) {
-						newBalance.push(element)
-					}
-					else {
-						newBalance.push({
-							address: element?.address,
-							name: element?.name,
-							symbol: element?.symbol,
-							decimals: element?.decimals,
-							icon: element?.icon,
-							balance: (Number(element?.balance) - Number(gasFee)).toString()
-						})
-						flag = true;
-					}
-				});
-				if (!flag) {
-					const tokenInfo = await PaylableTokensController.find({
-						address: ZeroAddress
-					});
-					const token = tokenInfo[0];
-					if (token) {
-						newBalance.push({
-							address: token?.address,
-							name: token?.name,
-							symbol: token?.symbol,
-							decimals: token?.decimals,
-							icon: token?.icon,
-							balance: (0 - Number(gasFee)).toString()
-						})
-					}
-				}
-				await UserController.update({
-					filter: { address: creator },
-					update: { balances: newBalance }
-				})
+				await BlockchainService.createCollectionEmail(data);
+
+				// handleCollectionImage = collectionImage;
+				// handleCoverImage = coverImage;
+
+				// const privateKey = "admin";
+				// const { gasPrice, gasFee } = await nftContractGasEstimate({ privateKey: privateKey, name: name });
+				// await GasController.create({
+				// 	gasPrice: gasPrice,
+				// 	collectionGas: gasFee,
+				// 	chainId: supportChainId,
+				// 	lasttime: Now()
+				// })
+				// const balances = creatorInfo?.balances;
+				// const ethBalance = balances?.find((b) => { return b.address === ZeroAddress })?.balance || 0;
+				// if (Number(ethBalance) < Number(gasFee)) {
+				// 	return res.status(200).send({ message: "out of gas" });
+				// }
+				// const contract = await nftContractDeploy({ privateKey: privateKey, name: name });
+				// caAddress = contract?.address;
+				// if (!contract) return res.status(200).send({ message: "deploy error" });
+				// //minus fee of creator
+				// let newBalance = [], flag = false;
+				// balances?.forEach(element => {
+				// 	if (element?.address != ZeroAddress) {
+				// 		newBalance.push(element)
+				// 	}
+				// 	else {
+				// 		newBalance.push({
+				// 			address: element?.address,
+				// 			name: element?.name,
+				// 			symbol: element?.symbol,
+				// 			decimals: element?.decimals,
+				// 			icon: element?.icon,
+				// 			balance: (Number(element?.balance) - Number(gasFee)).toString()
+				// 		})
+				// 		flag = true;
+				// 	}
+				// });
+				// if (!flag) {
+				// 	const tokenInfo = await PaylableTokensController.find({
+				// 		address: ZeroAddress
+				// 	});
+				// 	const token = tokenInfo[0];
+				// 	if (token) {
+				// 		newBalance.push({
+				// 			address: token?.address,
+				// 			name: token?.name,
+				// 			symbol: token?.symbol,
+				// 			decimals: token?.decimals,
+				// 			icon: token?.icon,
+				// 			balance: (0 - Number(gasFee)).toString()
+				// 		})
+				// 	}
+				// }
+				// await UserController.update({
+				// 	filter: { address: creator },
+				// 	update: { balances: newBalance }
+				// })
 			}
 		}
 
-		console.log('create_collection::', 2)
-		const newCollectionData: Collection = {
-			address: caAddress,
-			owner: creator,
-			isLazyMint: false,
-			fee: Number(fee),
-			pick: pick === '1' ? true : false,
-			error: '',
-			category: categori.split(","),
-			url: slugurl,
-			metadata: {
-				name: name,
-				description: description,
-				image: handleCollectionImage,
-				coverImage: handleCoverImage,
-				links: [
-					{
-						name: "website",
-						link: url,
-					},
-					{
-						name: "twitter",
-						link: twitter
-					},
-					{
-						name: "discord",
-						link: discord
-					},
-					{
-						name: "instagram",
-						link: instagram
-					},
-				]
-			},
-			created: Now(),
-			items: 0,
-			owners: 0,
-			volume: 0,
-			volumeJpy: 0,
-			floor: 0,
-			bestoffer: 0,
-		};
-		await CollectionsController.create(newCollectionData);
-		await CollectionCacheController.create({
-			address: caAddress,
-			items: 0,
-			owners: 0,
-			volume: 0,
-			volumeJpy: 0,
-			floor: 0,
-			bestoffer: 0,
-		})
-		nftEventHandler(caAddress);
+		// const newCollectionData: Collection = {
+		// 	address: caAddress,
+		// 	owner: creator,
+		// 	isLazyMint: false,
+		// 	fee: Number(fee),
+		// 	pick: pick === '1' ? true : false,
+		// 	error: '',
+		// 	category: categori.split(","),
+		// 	url: slugurl,
+		// 	metadata: {
+		// 		name: name,
+		// 		description: description,
+		// 		image: handleCollectionImage,
+		// 		coverImage: handleCoverImage,
+		// 		links: [
+		// 			{
+		// 				name: "website",
+		// 				link: url,
+		// 			},
+		// 			{
+		// 				name: "twitter",
+		// 				link: twitter
+		// 			},
+		// 			{
+		// 				name: "discord",
+		// 				link: discord
+		// 			},
+		// 			{
+		// 				name: "instagram",
+		// 				link: instagram
+		// 			},
+		// 		]
+		// 	},
+		// 	created: Now(),
+		// 	items: 0,
+		// 	owners: 0,
+		// 	volume: 0,
+		// 	volumeJpy: 0,
+		// 	floor: 0,
+		// 	bestoffer: 0,
+		// };
+		// await CollectionsController.create(newCollectionData);
+		// await CollectionCacheController.create({
+		// 	address: caAddress,
+		// 	items: 0,
+		// 	owners: 0,
+		// 	volume: 0,
+		// 	volumeJpy: 0,
+		// 	floor: 0,
+		// 	bestoffer: 0,
+		// })
+		// nftEventHandler(caAddress);
+
 		return res.status(200).send({ message: "success" });
 	} catch (err) {
 		setlog("request create collection", err);
 		res.status(200).send({ message: "internal error" });
 	}
 }
-
 
 const uploadCollectionImage = async (req: Request | any, res: Response) => {
 	try {
@@ -204,7 +243,6 @@ const uploadCollectionImage = async (req: Request | any, res: Response) => {
 		res.status(200).send({ message: "internal error" });
 	}
 }
-
 
 const importCollection = async (req: Request | any, res: Response) => {
 	try {

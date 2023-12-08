@@ -16,7 +16,7 @@ const signup = {
 		try {
 			const { name, email, password, phone, metamask, lang }: SignupRequest = req.body;
 			if (!(email?.toString().trim() && password?.toString().trim())) return res.status(200).send({ message: "Please enter all required data." });
-			const { privatekey, publickey } = generateAddress();
+			const { privatekey, publickey } = await generateAddress(email);
 			const existsMail = await UserController.find({
 				filter: { $or: [{ email: email }, { name: name }] }
 			});
