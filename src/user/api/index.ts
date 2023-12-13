@@ -213,7 +213,7 @@ const login = async (req: Request, res: Response) => {
 					avatar_img: "",
 					metamask: true,
 					balances: []
-				};;
+				};
 				const token = jwt.sign(data, config.JWT_SECRET, {
 					expiresIn: "144h",
 				});

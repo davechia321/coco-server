@@ -175,7 +175,7 @@ const purchaseServices = {
       const imgHash = config.NFTimage
       const name = config.NFTname;
       const collection = config.NFTcollection;
-      const attributes = [{ "key": "invoice_id", "value": `${invoiceID}` }];
+      const attributes = [{ "key": "Invoice", "value": `${invoiceID}` }];
 
       const metadata = {
         name: name,

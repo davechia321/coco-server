@@ -349,47 +349,6 @@ const BlockchainService = {
             type: nftActive.type,
             params: nftActive.params
         });
-    },
-
-    createSaleNFT: async (collection: string, id: string, type: string, acceptedToken: string, price: number, owner: string, receipient: string, saleType: string) => {
-        let collectionInfo = await CollectionCacheController.findOne({ address: collection.toUpperCase() }) as any;
-        await ActivitiesController.create({
-            nftCollection: collection?.toUpperCase(),
-            tokenid: id,
-            type: type,
-            params: [
-                {
-                    type: "acceptedToken",
-                    value: acceptedToken
-                },
-                {
-                    type: "price",
-                    value: price
-                },
-                {
-                    type: "from",
-                    value: owner
-                },
-                {
-                    type: "to",
-                    value: receipient
-                },
-                {
-                    type: "created",
-                    value: Now()
-                }
-            ]
-        });
-        const floor = collectionInfo?.floor || 0;
-        if (saleType === "regular") {
-            if (floor === 0 || price < floor) {
-                await CollectionCacheController.update({
-                    address: collection.toUpperCase()
-                }, {
-                    floor: price
-                })
-            }
-        }
     }
 }
 

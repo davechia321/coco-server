@@ -136,9 +136,44 @@ const create = async (req: Request | any, res: Response) => {
 			items: items
 		})
 		if (isSale) {
-			const type = "Listed";
-			const receipient = "";
-			await BlockchainService.createSaleNFT(collection, id, type, acceptedToken, price, owner, receipient, saleType);
+			const nftActive = {
+				nftCollection: collection,
+				tokenid: id,
+				type: "Listed",
+				params: [
+					{
+						type: "acceptedToken",
+						value: acceptedToken
+					},
+					{
+						type: "price",
+						value: price
+					},
+					{
+						type: "from",
+						value: owner
+					},
+					{
+						type: "to",
+						value: ""
+					},
+					{
+						type: "created",
+						value: Now()
+					}
+				]
+			}
+			await BlockchainService.createNFTActive(nftActive);
+			const floor = collectionInfo?.floor || 0;
+			if (saleType === "regular") {
+				if (floor === 0 || price < floor) {
+					await CollectionCacheController.update({
+						address: collection.toUpperCase()
+					}, {
+						floor: price
+					})
+				}
+			}
 		}
 		return res.status(200).send({ message: "success", tokenId: id });
 	} catch (err) {

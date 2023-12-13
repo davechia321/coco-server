@@ -15,6 +15,7 @@ import Abis from '../../blockchain/contracts/abi/abis.json'
 import Addresses from '../../blockchain/contracts/abi/addresses.json';
 import { Now, getValidHttpUrl, handleEvent } from "../../utils";
 import { decodeByte32String, getImgFromTokenId, getTransaction } from "../../utils/blockchain";
+import BlockchainService from "../services";
 
 
 const nftHandler = async (tx: any, id: string) => {
@@ -59,7 +60,8 @@ const nftHandler = async (tx: any, id: string) => {
 						}
 						console.log(metadata)
 						metadata = metadata.data || {};
-						await NFTMetaDatasController.create({
+
+						const metaData = {
 							nftCollection: id.toUpperCase(),
 							id: txData.tokenId,
 							metaHash: metaHash,
@@ -74,8 +76,8 @@ const nftHandler = async (tx: any, id: string) => {
 							favs: 0,
 							reacts: [],
 							network: network
-						});
-						await NFTItemsController.create({
+						}
+						const item = {
 							id: txData.tokenId,
 							nftCollection: id.toUpperCase(),
 							owner: txData.to,
@@ -83,8 +85,8 @@ const nftHandler = async (tx: any, id: string) => {
 							hide: false,
 							pick: false,
 							onChain: false
-						});
-						await NFTMarketDatasController.create({
+						}
+						const marketData = {
 							nftCollection: id.toUpperCase(),
 							id: txData.tokenId,
 							acceptedToken: "ETH",
@@ -94,8 +96,8 @@ const nftHandler = async (tx: any, id: string) => {
 							expiredTime: 0,
 							updatedBlockNum: 0,
 							multiple: false
-						});
-						await NFTOrderBookController.create({
+						}
+						const orderBook = {
 							nftCollection: id.toUpperCase(),
 							id: txData.tokenId,
 							acceptedToken: "ETH",
@@ -107,8 +109,8 @@ const nftHandler = async (tx: any, id: string) => {
 							created: Now(),
 							// bidders: [],
 							updatedBlockNum: 0
-						});
-						await ActivitiesController.create({
+						}
+						const nftActive = {
 							nftCollection: id.toUpperCase(),
 							tokenid: txData.tokenId,
 							type: "Created",
@@ -126,7 +128,78 @@ const nftHandler = async (tx: any, id: string) => {
 									value: Now()
 								}
 							]
-						});
+						}
+
+						// await NFTMetaDatasController.create({
+						// 	nftCollection: id.toUpperCase(),
+						// 	id: txData.tokenId,
+						// 	metaHash: metaHash,
+						// 	name: metadata.name,
+						// 	description: metadata.description,
+						// 	externalSite: metadata.external_url || "",
+						// 	image: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
+						// 	coverImage: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
+						// 	attributes: metadata.attributes,
+						// 	error: '',
+						// 	views: 0,
+						// 	favs: 0,
+						// 	reacts: [],
+						// 	network: network
+						// });
+						// await NFTItemsController.create({
+						// 	id: txData.tokenId,
+						// 	nftCollection: id.toUpperCase(),
+						// 	owner: txData.to,
+						// 	creator: txData.to,
+						// 	hide: false,
+						// 	pick: false,
+						// 	onChain: false
+						// });
+						// await NFTMarketDatasController.create({
+						// 	nftCollection: id.toUpperCase(),
+						// 	id: txData.tokenId,
+						// 	acceptedToken: "ETH",
+						// 	price: 0,
+						// 	saleType: "",
+						// 	owner: txData.from,
+						// 	expiredTime: 0,
+						// 	updatedBlockNum: 0,
+						// 	multiple: false
+						// });
+						// await NFTOrderBookController.create({
+						// 	nftCollection: id.toUpperCase(),
+						// 	id: txData.tokenId,
+						// 	acceptedToken: "ETH",
+						// 	price: 0,
+						// 	type: "",
+						// 	owner: txData.to,
+						// 	startTime: 0,
+						// 	endTime: 0,
+						// 	created: Now(),
+						// 	// bidders: [],
+						// 	updatedBlockNum: 0
+						// });
+						// await ActivitiesController.create({
+						// 	nftCollection: id.toUpperCase(),
+						// 	tokenid: txData.tokenId,
+						// 	type: "Created",
+						// 	params: [
+						// 		{
+						// 			type: "from",
+						// 			value: txData.to
+						// 		},
+						// 		{
+						// 			type: "to",
+						// 			value: ""
+						// 		},
+						// 		{
+						// 			type: "created",
+						// 			value: Now()
+						// 		}
+						// 	]
+						// });
+
+						await BlockchainService.lazyMintCreate(metaData, item, marketData, orderBook, nftActive);
 						await AlertController.create({
 							type: "nft",
 							email: "",
@@ -577,7 +650,8 @@ const marketHandler = async (tx: any, id: string) => {
 					return;
 				}
 				metadata = metadata.data || {};
-				await NFTMetaDatasController.create({
+
+				const metaData = {
 					nftCollection: txData.collection.toUpperCase(),
 					id: txData.nftid,
 					metaHash: metaHash,
@@ -592,8 +666,8 @@ const marketHandler = async (tx: any, id: string) => {
 					favs: 0,
 					reacts: [],
 					network: network
-				});
-				await NFTItemsController.create({
+				}
+				const item = {
 					id: txData.nftid,
 					nftCollection: txData.collection.toUpperCase(),
 					owner: txData.owner,
@@ -601,8 +675,8 @@ const marketHandler = async (tx: any, id: string) => {
 					hide: false,
 					pick: false,
 					onChain: false
-				});
-				await NFTMarketDatasController.create({
+				}
+				const marketData = {
 					nftCollection: txData.collection.toUpperCase(),
 					id: txData.nftid,
 					acceptedToken: "ETH",
@@ -612,8 +686,8 @@ const marketHandler = async (tx: any, id: string) => {
 					expiredTime: Now() + 2592000,
 					updatedBlockNum: 0,
 					multiple: false
-				});
-				await NFTOrderBookController.create({
+				}
+				const orderBook = {
 					nftCollection: txData.collection.toUpperCase(),
 					id: txData.nftid,
 					acceptedToken: "ETH",
@@ -625,8 +699,8 @@ const marketHandler = async (tx: any, id: string) => {
 					created: Now(),
 					bidders: [],
 					updatedBlockNum: 0
-				});
-				await ActivitiesController.create({
+				}
+				const nftActive = {
 					nftCollection: txData.collection.toUpperCase(),
 					tokenid: txData.nftid,
 					type: "Imported",
@@ -644,7 +718,78 @@ const marketHandler = async (tx: any, id: string) => {
 							value: Now()
 						}
 					]
-				});
+				}
+
+				// await NFTMetaDatasController.create({
+				// 	nftCollection: txData.collection.toUpperCase(),
+				// 	id: txData.nftid,
+				// 	metaHash: metaHash,
+				// 	name: metadata.name,
+				// 	description: metadata.description,
+				// 	externalSite: metadata.external_url || "",
+				// 	image: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
+				// 	coverImage: getValidHttpUrl(metadata.image)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com"),
+				// 	attributes: metadata.attributes,
+				// 	error: '',
+				// 	views: 0,
+				// 	favs: 0,
+				// 	reacts: [],
+				// 	network: network
+				// });
+				// await NFTItemsController.create({
+				// 	id: txData.nftid,
+				// 	nftCollection: txData.collection.toUpperCase(),
+				// 	owner: txData.owner,
+				// 	creator: from,
+				// 	hide: false,
+				// 	pick: false,
+				// 	onChain: false
+				// });
+				// await NFTMarketDatasController.create({
+				// 	nftCollection: txData.collection.toUpperCase(),
+				// 	id: txData.nftid,
+				// 	acceptedToken: "ETH",
+				// 	price: 0,
+				// 	saleType: "",
+				// 	owner: txData.owner,
+				// 	expiredTime: Now() + 2592000,
+				// 	updatedBlockNum: 0,
+				// 	multiple: false
+				// });
+				// await NFTOrderBookController.create({
+				// 	nftCollection: txData.collection.toUpperCase(),
+				// 	id: txData.nftid,
+				// 	acceptedToken: "ETH",
+				// 	price: 0,
+				// 	type: "",
+				// 	owner: txData.owner,
+				// 	startTime: Now(),
+				// 	endTime: Now() + 2592000,
+				// 	created: Now(),
+				// 	bidders: [],
+				// 	updatedBlockNum: 0
+				// });
+				// await ActivitiesController.create({
+				// 	nftCollection: txData.collection.toUpperCase(),
+				// 	tokenid: txData.nftid,
+				// 	type: "Imported",
+				// 	params: [
+				// 		{
+				// 			type: "from",
+				// 			value: from
+				// 		},
+				// 		{
+				// 			type: "to",
+				// 			value: ""
+				// 		},
+				// 		{
+				// 			type: "created",
+				// 			value: Now()
+				// 		}
+				// 	]
+				// });
+
+				await BlockchainService.lazyMintCreate(metaData, item, marketData, orderBook, nftActive)
 				await ActivitiesController.create({
 					nftCollection: txData.collection.toUpperCase(),
 					tokenid: txData.nftid,
