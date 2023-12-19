@@ -1,6 +1,5 @@
 import axios from "axios";
-import * as  Elliptic from "elliptic";
-import { Response, Request, NextFunction } from "express";
+import { Response, Request } from "express";
 import rampPaymentData from "../data-access";
 import config from '../../../config.json';
 import purchaseServices from "../services";
@@ -10,6 +9,7 @@ const frontend_baseUrl = config.BASE_FRONTEND_URL;
 const ramp_baseUrl = config.RAMPPAYMENT_URL;
 const ramp_api = config.RAMPPAYMENT_API;
 const ramp_min_amount = config.Min_Ramp_Buy_Amount;
+const ramp_max_amount = config.Max_Ramp_Buy_Amount;
 
 const onrampController = {
   pay: async (req: Request, res: Response) => {
@@ -18,7 +18,6 @@ const onrampController = {
       const { userId, email, amountOfMoney, transactionId, webhookUrl, redirectUrl } = req.body;
       const paymentInfo = await purchaseServices.getTransaction(transactionId);
       const tempAmount: number = Number(amountOfMoney);
-      const minAmount: number = Number(ramp_min_amount) / 100;
       const reqid = purchaseServices.getOrderId();
 
       if (!!paymentInfo) {
@@ -27,7 +26,8 @@ const onrampController = {
           message: "Conflict: TransactionId already exists"
         })
       }
-      if (!tempAmount || tempAmount < minAmount) {
+
+      if (!tempAmount || tempAmount < ramp_min_amount || tempAmount > ramp_max_amount) {
         throw new Error("amountOfMoney invalid");
       }
       const userAddress = await purchaseServices.getUserWallet(email);
@@ -77,7 +77,7 @@ const onrampController = {
       console.log("createpay", req.body)
       const data = req.body;
       const orderId = data.orderid;
-      const key = await purchaseServices.getKey();
+      const key = purchaseServices.getKey();
       const now = new Date().getTime();
       const orderInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
       if (!orderInfo) {
@@ -89,8 +89,7 @@ const onrampController = {
         update: {
           created_date: String(now),
           payment_ack_url: `${backend_baseUrl}/api/purchase/checkpayment/${key}`,
-          callback_url: `${backend_baseUrl}/api/purchase/checkpayment/${key}`,
-          cancel_callback: `${backend_baseUrl}/api/purchase/checkpayment/${key}`,
+          cancel_callback: `${backend_baseUrl}/api/purchase/cancelpayment/${key}`,
           key: key
         }
       })
@@ -103,20 +102,16 @@ const onrampController = {
         fiat_amount: Number(payerInfo.fiat_amount),
         fiat_currency: payerInfo.fiat_currency,
         payment_ack_url: payerInfo.payment_ack_url,
-        user_redirect_url: user_redirect_url,
-        callback_url: payerInfo.callback_url,
         cancel_callback: payerInfo.cancel_callback,
+        user_redirect_url: user_redirect_url,
         timeout_in_sec: payerInfo.timeout_in_sec,
         offer_skin: payerInfo.offer_skin,
         billing_details: {
           payer_email: payerInfo.payer_email,
           merchant_customer_id: payerInfo.billing_details.merchant_customer_id
-        },
-        crypto_data: {
-          currency: payerInfo.crypto_data.currency,
-          address: payerInfo.crypto_data.address
         }
       }
+
       const result = await axios.post(
         ramp_baseUrl,
         reqData,
@@ -127,32 +122,35 @@ const onrampController = {
 
       console.log(result.data[0]);
 
-      if (invoice_id) {
-        await rampPaymentData.RampPaymentDB.update({ filter: { order_id: orderId }, update: { invoice_id: invoice_id } })
-        return res.status(200).send({ state: "success", redirectUrl: result.data[0].invoice_url })
-      } else {
-        return res.status(200).send({ state: 'failure', redirectUrl: '' })
+      if (!invoice_id) {
+        throw new Error("invalid invoice id");
       }
+
+      await rampPaymentData.RampPaymentDB.update({ filter: { order_id: orderId }, update: { invoice_id: invoice_id } })
+      return res.status(200).send({ state: "success", redirectUrl: result.data[0].invoice_url })
+
     } catch (err: any) {
       console.log("createpay error  ::", err)
       return res.status(200).send({ state: "failure", redirectUrl: '' })
     }
   },
 
-  cancelpay: async (req: Request, res: Response) => {
+  cancel: async (req: Request, res: Response) => {
     try {
       console.log("cancelpay", req.body);
       const orderId = req.body.orderid;
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
-      if (payerInfo) {
-        const redirectUrl = payerInfo.user_redirect_url;
-        await rampPaymentData.RampPaymentDB.remove({ filter: { order_id: orderId } });
-        return res.status(200).send({ state: "success", redirectUrl: redirectUrl })
-      } else {
-        return res.status(200).send({ state: "failure" })
+
+      if (!payerInfo) {
+        throw new Error("invalid orderid")
       }
+
+      const redirectUrl = payerInfo.user_redirect_url;
+      await rampPaymentData.RampPaymentDB.remove({ filter: { order_id: orderId } });
+      return res.status(200).send({ state: "success", redirectUrl: redirectUrl })
+
     } catch (err: any) {
-      console.log("cancelpay error ::", err)
+      console.log("cancelpay error ::", err.message)
       return res.status(200).send({ state: "failure", redirectUrl: '' })
     }
   },
@@ -164,33 +162,34 @@ const onrampController = {
       const key = req.params.reqId;
       console.log("key  ::", key)
       const invoiceID = data.invoice_id;
-      const tx = data.crypto_transfer;
+
       const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID, key: key } });
-      if (!result) return res.status(200).send({ state: "failure" });
-      if (tx && result.state === "pending") {
-        const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
-        if (valid) {
-          purchaseServices.mintNFT(result.payer_email, result.invoice_id);
-
-          await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "completed", tx_hash: tx.tx_hash } });
-        } else {
-          await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
-        }
-      } else if (result.state === "completed") {
-        return res.status(200).send({ state: "failure", message: "conflict invoice id" })
-      } else {
-        await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
-      }
-
-      let tx_hash = '';
-      if (tx) {
-        tx_hash = tx.tx_hash;
-      }
-      await purchaseServices.paymentNotify(invoiceID, tx_hash);
+      if (!result) throw new Error("failure")
+      await purchaseServices.updataPaymentState(invoiceID, key)
       return res.status(200).send({ state: "success" });
+
     } catch (err: any) {
       console.log("checkpay error", err);
-      return res.status(200).send({ state: "failure" });
+      return res.status(200).send({ state: "failure", message: err.message });
+    }
+  },
+
+  cancelpay: async (req: Request, res: Response) => {
+    try {
+      console.log('checkpay', req.body)
+      const data = req.body;
+      const key = req.params.reqId;
+      console.log("key  ::", key)
+      const invoiceID = data.invoice_id;
+
+      const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID, key: key } });
+      if (!result) throw new Error("invaild invoice id")
+      await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
+
+
+    } catch (err: any) {
+      console.log("purchase onramp cancelpay error  :: ", err.message);
+      return res.status(200).send({ state: "failure" })
     }
   },
 
@@ -208,7 +207,7 @@ const onrampController = {
         return res.status(200).send({ state: "pending", redirectUrl: redirectUrl })
       }
 
-      if (payerInfo.state === "completed" && payerInfo.tx_hash) {
+      if (payerInfo.state === "completed") {
         return res.status(200).send({ state: "success", redirectUrl: redirectUrl })
       }
 

@@ -4,11 +4,36 @@ import cryptoRampData from "../data-access";
 import { PaylableTokensController } from "../../blockchain/controller";
 import { AlertController } from "../../user/controller";
 import { addUserInternalBalance } from "../../balance/api/service";
+import { AdminSettingController } from '../../admin/controller/setting';
+import config from '../../../config.json';
 import { Now } from '../../utils';
 
 const ec = new Elliptic.ec("secp256k1");
 
 const cryptoPurchaseService = {
+  getPrice: async (cryptocurrency: string, buyAmount: number, currency: string) => {
+    const minAmount = config.Min_Ramp_Buy_Amount;
+    const maxAmount = config.Max_Ramp_Buy_Amount;
+    const prices = await PaylableTokensController.getPrices(cryptocurrency || "Ethereum");
+    let price;
+    switch (currency) {
+      case "USD":
+        price = prices[0]?.usd;
+        break;
+      case "EUR":
+        price = prices[0]?.eur;
+        break;
+      default:
+        price = prices[0]?.jpy;
+        break;
+    }
+    const exchangeFee = ((await AdminSettingController.getSetting())?.exchangeFee || 1) / 100;
+    const fiat_amount = Number((Number(Number(buyAmount * price).toFixed(0)) * (1 + exchangeFee)).toFixed(0));
+    const buyMinAmount = (Number(minAmount) / Number(price)).toFixed(3);
+    const buyMaxAmount = (Number(maxAmount) / Number(price)).toFixed(3);
+    return { fiat_amount: fiat_amount, buyMinAmount: buyMinAmount, buyMaxAmount: buyMaxAmount }
+  },
+
   getOrderId: () => {
 
     let nowTime = new Date()
@@ -46,6 +71,22 @@ const cryptoPurchaseService = {
     }
   },
 
+  completePaymentState: async (invoiceID: string, key: string) => {
+    const result = await cryptoRampData.CryptoRampDB.findOne({ filter: { invoice_id: invoiceID, key: key } });
+
+    if (result.state !== "pending") {
+      throw new Error("conflict invoice id")
+    }
+
+    const valid = cryptoPurchaseService.validateExpiry(result.timeout_in_sec, result.created_date);
+    if (!valid) {
+      await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
+      throw new Error("invalid timeout")
+    }
+
+    await cryptoRampData.CryptoRampDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "completed" } });
+  },
+
   addBalance: async (invoiceID: String) => {
     const payerInfo = await cryptoRampData.CryptoRampDB.findOne({ filter: { invoice_id: invoiceID } })
     if (payerInfo) {
@@ -77,7 +118,7 @@ const cryptoPurchaseService = {
     try {
       console.log(address);
       const userInfo = await cryptoRampData.CryptoRampUserDB.findOne({ filter: { address: address } });
-      if (userInfo) {
+      if (!!userInfo) {
         return userInfo.customer_id;
       }
       const customer_id = cryptoPurchaseService.getKey();

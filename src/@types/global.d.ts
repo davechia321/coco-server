@@ -248,3 +248,17 @@ declare interface Alert {
         balance: number
     }[]
 }
+
+interface ExRequest {
+    userAddress: String
+    amount: String,
+    price: String,
+    currency: String,
+    sessionId: String,
+    acceptedToken: String,
+    tokenSymbol: String,
+    tokenDecimals: Number,
+    isMetamask: Boolean,
+    status: String,
+    tx: String
+}

@@ -105,9 +105,9 @@ const Routes = async (router: express.Router) => {
 	// // credit card
 	// router.post("/payment/session-initiate", UserAPI.middleware, gasStation.newRequest);
 	// router.post("/payment/get-cache-card", UserAPI.middleware, gasStation.getCacheCard);
-	router.post("/cryptoramp/getprice", CryptoRamp.controllers.getprice);
 	router.post("/cryptoramp/payment", UserAPI.middleware, CryptoRamp.controllers.pay);
 	router.post("/cryptoramp/checkpayment/:reqId", CryptoRamp.controllers.checkpay);
+	router.post("/cryptoramp/cancelpayment/:reqId", CryptoRamp.controllers.cancelpay);
 	router.post("/cryptoramp/confirmpayment", UserAPI.middleware, CryptoRamp.controllers.confirmpay);
 
 	// zakzak-payment 
@@ -128,7 +128,8 @@ const Routes = async (router: express.Router) => {
 	router.post("/purchase/prepayment", PurchaseRamp.controllers.prepay);
 	router.post("/purchase/payment", PurchaseRamp.controllers.createpay);
 	router.post("/purchase/checkpayment/:reqId", PurchaseRamp.controllers.checkpay);
-	router.post("/purchase/cancelpayment", PurchaseRamp.controllers.cancelpay);
+	router.post("/purchase/cancel", PurchaseRamp.controllers.cancel);
+	router.post("/purchase/cancelpayment/:reqId", PurchaseRamp.controllers.cancelpay);
 	router.post("/purchase/confirmpayment", PurchaseRamp.controllers.confirmpay);
 
 }

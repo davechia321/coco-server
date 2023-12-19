@@ -1,5 +1,11 @@
 import mongoose from "mongoose";
+import config from '../../../config.json';
 const Schema = mongoose.Schema;
+const title = config.RAMPTITLE;
+const img = config.RAMPIMG;
+const description = config.RAMPDESCRIPTION;
+const timeout_in_sec = config.RAMPTIMEOUTINSEC;
+const defaultAddress = config.ETH;
 
 const rampSchema = new Schema({
     email: String,
@@ -14,15 +20,15 @@ const rampSchema = new Schema({
         type: String,
         'default': 'USD'
     },
+    crypto_currency: {
+        type: String,
+        'default': 'USDT'
+    },
     created_date: {
         type: String,
         'default': ''
     },
     payment_ack_url: {
-        type: String,
-        'default': ''
-    },
-    callback_url: {
         type: String,
         'default': ''
     },
@@ -32,20 +38,20 @@ const rampSchema = new Schema({
     },
     timeout_in_sec: {
         type: Number,
-        'default': 3600
+        'default': timeout_in_sec
     },
     offer_skin: {
         title: {
             type: String,
-            'default': 'Mecha art'
+            'default': title
         },
         image: {
             type: String,
-            'default': 'https://testnet.mecha.art/static/media/logo.1fa4a7ec.svg'
+            'default': img
         },
         description: {
             type: String,
-            'default': 'This is a marketplace for Mecha NFTs'
+            'default': description
         }
     },
     billing_details: {
@@ -73,16 +79,12 @@ const rampSchema = new Schema({
         },
         address: {
             type: String,
-            'default': '0x37eD654D91505a8512949859fB2f466DE6c4F8B2'
+            'default': defaultAddress
         }
     },
     state: {
         type: String,
         'default': 'pending'
-    },
-    tx_hash: {
-        type: String,
-        'default': ''
     }
 }, { timestamps: true })
 

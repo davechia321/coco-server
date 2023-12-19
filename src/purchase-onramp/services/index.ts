@@ -7,22 +7,17 @@ import * as  Elliptic from "elliptic";
 import FormData from "form-data";
 import config from "../../../config.json";
 import { getNFTContract, getNFT_URIContract, getNFTsigner, provider } from "../../blockchain/contracts";
-import cryptoRampData from "../../crypto-onramp/data-access";
 import BlockchainService from "../../blockchain/services";
-import { supportChainId } from "../../blockchain/contracts/providers";
-import { nftContractGasEstimate, nftContractDeploy, getIdByHash, ZeroAddress } from "../../utils/blockchain";
-import { GasController } from "../../blockchain/controller";
-import { nftEventHandler } from "../../blockchain/handlers";
-import { CollectionsController, CollectionCacheController } from "../../blockchain/controller";
+import { getIdByHash, ZeroAddress } from "../../utils/blockchain";
 import { Now, addToIpfs, getValidHttpUrl } from "../../utils";
 import { network } from "../../blockchain/contracts/providers";
-import user from "../../user/controller/user";
 import { UserController } from "../../user/controller";
+import cryptoPurchaseService from "../../crypto-onramp/services";
 
 
 const ec = new Elliptic.ec("secp256k1");
 
-const paymentCollection = config.paymentCollection;
+const PaymentNFTMintContractAddress = config.PaymentNFTMintContractAddress;
 const purchaseServices = {
   getOrderId: () => {
 
@@ -89,6 +84,24 @@ const purchaseServices = {
     }
   },
 
+  updataPaymentState: async (invoiceID: string, key: string) => {
+    const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID, key: key } });
+
+    if (result.state === "pending") {
+      const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
+      if (valid) {
+        purchaseServices.mintNFT(result.payer_email, result.invoice_id);
+        await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "completed" } });
+      } else {
+        await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
+      }
+    } else if (result.state === "completed") {
+      throw new Error("conflict invoice id")
+    } else {
+      await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
+    }
+  },
+
   paymentNotify: async (invoiceID: string, tx: string) => {
     try {
       const paymentInfo = await rampPaymentData.RampPaymentDB.findOne({
@@ -126,15 +139,16 @@ const purchaseServices = {
 
   getCustomerID: async (address: string) => {
     try {
-      const userInfo = await cryptoRampData.CryptoRampUserDB.findOne({ filter: { address: address } });
-      if (userInfo) {
-        return userInfo.customer_id;
-      }
-      const customer_id = purchaseServices.getKey();
-      await cryptoRampData.CryptoRampUserDB.create({
-        address: address,
-        customer_id: customer_id
-      })
+      // const userInfo = await cryptoRampData.CryptoRampUserDB.findOne({ filter: { address: address } });
+      // if (userInfo) {
+      //   return userInfo.customer_id;
+      // }
+      // const customer_id = purchaseServices.getKey();
+      // await cryptoRampData.CryptoRampUserDB.create({
+      //   address: address,
+      //   customer_id: customer_id
+      // })
+      const customer_id = await cryptoPurchaseService.getCustomerID(address);
       return customer_id;
     } catch (err: any) {
       console.log("getCustomerID error  ::", err.message);
@@ -166,7 +180,7 @@ const purchaseServices = {
   mintNFT: async (email: string, invoiceID: string) => {
     try {
       const userWallet = await purchaseServices.getUserWallet(email);
-      const nftContract = getNFT_URIContract(paymentCollection);
+      const nftContract = getNFT_URIContract(PaymentNFTMintContractAddress);
       const signer = await getNFTsigner();
       console.log(userWallet, invoiceID)
       var tx = await nftContract.connect(signer).mintTo(userWallet, invoiceID);
