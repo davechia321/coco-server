@@ -15,6 +15,7 @@ setMulticallAddress(250, "0xaeF5373b058DceacedF2995005A86aDfE860c4B4");
 setMulticallAddress(4002, "0x2baadf55fb2177e8d13708a7f09b966f671555eb");
 setMulticallAddress(421613, "0x6B3a27944A73cB7a8a12aA6C45d196732e1E3543");
 setMulticallAddress(11155111, "0x558A7Ff553A446E2612bB1E7bFe34eB24C842843");
+setMulticallAddress(80001, "0xa81E9f71Cabb2b23c62AcE705b43DD017A6fa073");
 
 
 const multicallProvider = new Provider(provider, supportChainId);
