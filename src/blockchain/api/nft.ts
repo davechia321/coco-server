@@ -18,7 +18,7 @@ import { text } from "stream/consumers";
 const create = async (req: Request | any, res: Response) => {
 	try {
 		const { name, collection, description, website, property, isMetamask, isSale, saleType, price, acceptedToken, isDigital, isCopyright, isRight, startTime, endTime } = req.body;
-		console.log(req.body)
+		// console.log(req.body)
 		if (isMetamask !== '1') {
 			if (!req.user?.address) return res.status(200).send({ message: "auth error" });
 			let creatorInfo = await UserController.find({
