@@ -13,7 +13,7 @@
         "symbol": "USDT",
         "icon": "https://icons.iconarchive.com/icons/cjdowner/cryptocurrency-flat/256/Tether-USDT-icon.png",
         "decimals": 6,
-        "address": "0x72Fd16F526eb5dC94B935996200794bb374C1220",
+        "address": "0x215B44E14B7Ae887aba94422bA58c571040D2F6B",
         "coingeckoid": "tether",
         "internalLimit": 10
     }

@@ -21,28 +21,20 @@ import BlockchainService from "../services";
 const nftHandler = async (tx: any, id: string) => {
 	console.log("nftHandler running")
 	try {
-		console.log("tx  :: ", tx)
 		if (tx.event === 'Transfer') {
 			const txReceipt = await provider?.getTransactionReceipt(tx.transactionHash)
-			console.log("txReceipt  :: ", txReceipt)
 			for (let i = 0; i < txReceipt.logs?.length; i++) {
 				const log = txReceipt.logs[i];
 				if (log.data != "0x") {
 					try {
-						console.log("log :: ", log)
 						const _interface = new ethers.utils.Interface(Abis.Marketplace)
-						// console.log("interface :: ", _interface)
-						// const event = _interface.decodeEventLog("NFTTransfered", log.data, log.topics)
 						const event = _interface.parseLog(log)
-						// const event = _interface.parseLog()
-						console.log("event  :: ", event)
 						if (event.name === "NFTTransfered") {
 							return;
 						}
 					} catch (err: any) {
 					}
 				}
-				console.log("log data is 0x")
 			}
 			let txData = {
 				from: tx.args.from,
@@ -61,9 +53,7 @@ const nftHandler = async (tx: any, id: string) => {
 					const contract = getNFTContract(id);
 					try {
 						const metaHash = await contract.tokenURI(txData.tokenId);
-						console.log("metahash  :: ", metaHash)
 						let tokenUri = getValidHttpUrl(metaHash)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com");
-						console.log("tokenUri  :: ", tokenUri)
 						var error: any = null, metadata: any = {};
 						try {
 							metadata = await axios.get(tokenUri);
