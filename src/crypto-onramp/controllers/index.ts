@@ -119,7 +119,7 @@ const onrampController = {
       await cryptoPurchaseService.completePaymentState(invoiceID, key)
       if (!result.metamask) {
         await cryptoPurchaseService.addBalance(invoiceID);
-        await cryptoPurchaseService.addAlert(result.user_address, result.crypto_amount, result.crypto_data.currency)
+        await cryptoPurchaseService.addAlert(result.user_address, result.crypto_amount, result.crypto_currency)
       } else {
         await GasStationService.addExRequest(result.user_address, result.crypto_currency, result.crypto_amount)
       }
