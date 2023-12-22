@@ -79,7 +79,7 @@ const create = async (req: Request | any, res: Response) => {
 		const marketData = {
 			nftCollection: collection,
 			id: id,
-			acceptedToken: isSale === '1' ? acceptedToken : "ETH",
+			acceptedToken: isSale === '1' ? acceptedToken : "MATIC",
 			price: isSale === '1' ? price : 0,
 			saleType: isSale === '1' ? saleType : "",
 			owner: owner,
@@ -94,7 +94,7 @@ const create = async (req: Request | any, res: Response) => {
 			nftCollection: collection,
 			id: id,
 			type: isSale === '1' ? saleType : "",
-			acceptedToken: isSale === '1' ? acceptedToken : "ETH",
+			acceptedToken: isSale === '1' ? acceptedToken : "MATIC",
 			price: isSale === '1' ? price : 0,
 			owner: owner,
 			bidders: [],
@@ -266,7 +266,7 @@ const getExportFee = async (req: Request | any, res: Response) => {
 		const { gasPrice, gasLimit, gasFee } = await estimateGasForNFTExport(collectionid, nftid);
 
 		const ethToken = await PaylableTokensController.find({
-			symbol: "ETH"
+			symbol: "MATIC"
 		});
 		const ethPrice = ethToken?.[0]?.usd || 2000;
 		const usdPrice = Number(gasFee) * Number(ethPrice);

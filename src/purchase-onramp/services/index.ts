@@ -90,7 +90,7 @@ const purchaseServices = {
     if (result.state === "pending") {
       const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
       if (valid) {
-        purchaseServices.mintNFT(result.payer_email, result.invoice_id);
+        purchaseServices.lazyMintNFT(result.payer_email, result.invoice_id);
         await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "completed" } });
       } else {
         await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "failed" } })
@@ -177,14 +177,14 @@ const purchaseServices = {
     }
   },
 
-  mintNFT: async (email: string, invoiceID: string) => {
+  lazyMintNFT: async (email: string, invoiceID: string) => {
     try {
       const userWallet = await purchaseServices.getUserWallet(email);
-      const nftContract = getNFT_URIContract(PaymentNFTMintContractAddress);
-      const signer = await getNFTsigner();
-      console.log(userWallet, invoiceID)
-      var tx = await nftContract.connect(signer).mintTo(userWallet, invoiceID);
-      await tx.wait();
+      // const nftContract = getNFT_URIContract(PaymentNFTMintContractAddress);
+      // const signer = await getNFTsigner();
+      // console.log(userWallet, invoiceID)
+      // var tx = await nftContract.connect(signer).mintTo(userWallet, invoiceID);
+      // await tx.wait();
 
       const imgHash = config.NFTimage
       const name = config.NFTname;
@@ -233,7 +233,7 @@ const purchaseServices = {
       const marketData = {
         nftCollection: collection,
         id: id,
-        acceptedToken: "ETH",
+        acceptedToken: "MATIC",
         price: 0,
         saleType: "",
         owner: userWallet,
@@ -248,7 +248,7 @@ const purchaseServices = {
         nftCollection: collection,
         id: id,
         type: "",
-        acceptedToken: "ETH",
+        acceptedToken: "MATIC",
         price: 0,
         owner: userWallet,
         bidders: [],
@@ -281,100 +281,16 @@ const purchaseServices = {
       }
       await BlockchainService.lazyMintCreate(metaData, item, marketData, orderBook, nftActive);
 
-      await rampPaymentData.RampUserTxDB.create({
-        email: email,
-        address: userWallet,
-        invoice_id: invoiceID,
-        tx_hash: tx.hash
-      })
-      return {
-        state: "success",
-        data: tx.hash
-      };
+      // await rampPaymentData.RampUserTxDB.create({
+      //   email: email,
+      //   address: userWallet,
+      //   invoice_id: invoiceID,
+      //   tx_hash: tx.hash
+      // })
     } catch (err: any) {
-      console.log("mintNFT error  ::", err.message)
-      await rampPaymentData.RampUserErrorDB.create({
-        email: email,
-        invoice_id: invoiceID,
-        error: err.message
-      })
-      return {
-        state: "error",
-        data: "error"
-      }
+      console.log("lazyMintNFT error  ::", err.message)
+      throw new Error("layMintNFT failed")
     }
-  },
-
-  // createCollection: async (address: string) => {
-  //   const name = "PaymentNFT";
-  //   const privateKey = "admin";
-  //   const { gasPrice, gasFee } = await nftContractGasEstimate({ privateKey: privateKey, name: name });
-  //   await GasController.create({
-  //     gasPrice: gasPrice,
-  //     collectionGas: gasFee,
-  //     chainId: supportChainId,
-  //     lasttime: Now()
-  //   })
-  //   const contract = await nftContractDeploy({ privateKey: privateKey, name: name });
-  //   const caAddress = contract?.address;
-  //   if (!contract) return { state: "error", message: "deploy error" }
-  //   const newCollectionData: Collection = {
-  //     address: caAddress,
-  //     owner: address,
-  //     isLazyMint: false,
-  //     fee: 0.5,
-  //     pick: false,
-  //     error: '',
-  //     category: [],
-  //     url: "",
-  //     metadata: {
-  //       name: name,
-  //       description: "",
-  //       image: "",
-  //       coverImage: "",
-  //       links: [
-  //         {
-  //           name: "website",
-  //           link: "",
-  //         },
-  //         {
-  //           name: "twitter",
-  //           link: ""
-  //         },
-  //         {
-  //           name: "discord",
-  //           link: ""
-  //         },
-  //         {
-  //           name: "instagram",
-  //           link: ""
-  //         },
-  //       ]
-  //     },
-  //     created: Now(),
-  //     items: 0,
-  //     owners: 0,
-  //     volume: 0,
-  //     volumeJpy: 0,
-  //     floor: 0,
-  //     bestoffer: 0,
-  //   };
-  //   await CollectionsController.create(newCollectionData);
-  //   await CollectionCacheController.create({
-  //     address: caAddress,
-  //     items: 0,
-  //     owners: 0,
-  //     volume: 0,
-  //     volumeJpy: 0,
-  //     floor: 0,
-  //     bestoffer: 0,
-  //   })
-  //   nftEventHandler(caAddress);
-  // },
-
-  // getCollection: async (name: string) => {
-  //   const collection = await CollectionsController.findName(name);
-  //   return collection;
-  // }
+  }
 }
 export default purchaseServices

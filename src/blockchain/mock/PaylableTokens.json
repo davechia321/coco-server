@@ -1,11 +1,11 @@
 [
     {
-        "name": "Ethereum",
-        "symbol": "ETH",
-        "icon": "https://d33wubrfki0l68.cloudfront.net/fcd4ecd90386aeb50a235ddc4f0063cfbb8a7b66/4295e/static/bfc04ac72981166c740b189463e1f74c/40129/eth-diamond-black-white.jpg",
+        "name": "Polygon",
+        "symbol": "MATIC",
+        "icon": "https://assets.coingecko.com/coins/images/4713/standard/polygon.png",
         "decimals": 18,
         "address": "0x0000000000000000000000000000000000000000",
-        "coingeckoid": "ethereum",
+        "coingeckoid": "matic-network",
         "internalLimit": 0.1
     },
     {
@@ -15,6 +15,6 @@
         "decimals": 6,
         "address": "0x215B44E14B7Ae887aba94422bA58c571040D2F6B",
         "coingeckoid": "tether",
-        "internalLimit": 10
+        "internalLimit": 10000
     }
 ]

@@ -46,7 +46,7 @@ const saveCollectionNfts = async (address: string, tokenIds: string[], owners: s
 				await NFTMarketDatasController.create({
 					nftCollection: address,
 					id: tokenIds[index],
-					acceptedToken: "ETH",
+					acceptedToken: "MATIC",
 					price: 0,
 					saleType: "",
 					owner: owners[index],
@@ -58,7 +58,7 @@ const saveCollectionNfts = async (address: string, tokenIds: string[], owners: s
 				await NFTOrderBookController.create({
 					nftCollection: address,
 					id: tokenIds[index],
-					acceptedToken: "ETH",
+					acceptedToken: "MATIC",
 					price: 0,
 					type: "",
 					owner: owners[index],

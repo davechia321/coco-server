@@ -92,7 +92,7 @@ const nftHandler = async (tx: any, id: string) => {
 						const marketData = {
 							nftCollection: id.toUpperCase(),
 							id: txData.tokenId,
-							acceptedToken: "ETH",
+							acceptedToken: "MATIC",
 							price: 0,
 							saleType: "",
 							owner: txData.from,
@@ -103,7 +103,7 @@ const nftHandler = async (tx: any, id: string) => {
 						const orderBook = {
 							nftCollection: id.toUpperCase(),
 							id: txData.tokenId,
-							acceptedToken: "ETH",
+							acceptedToken: "MATIC",
 							price: 0,
 							type: "",
 							owner: txData.to,
@@ -161,7 +161,7 @@ const nftHandler = async (tx: any, id: string) => {
 						// await NFTMarketDatasController.create({
 						// 	nftCollection: id.toUpperCase(),
 						// 	id: txData.tokenId,
-						// 	acceptedToken: "ETH",
+						// 	acceptedToken: "MATIC",
 						// 	price: 0,
 						// 	saleType: "",
 						// 	owner: txData.from,
@@ -172,7 +172,7 @@ const nftHandler = async (tx: any, id: string) => {
 						// await NFTOrderBookController.create({
 						// 	nftCollection: id.toUpperCase(),
 						// 	id: txData.tokenId,
-						// 	acceptedToken: "ETH",
+						// 	acceptedToken: "MATIC",
 						// 	price: 0,
 						// 	type: "",
 						// 	owner: txData.to,
@@ -306,7 +306,7 @@ const marketHandler = async (tx: any, id: string) => {
 			const tokenInfo = await PaylableTokensController.find({
 				address: txData.acceptedToken
 			});
-			const tokenSymbol = tokenInfo?.[0]?.symbol || "ETH";
+			const tokenSymbol = tokenInfo?.[0]?.symbol || "MATIC";
 			const tokenDecimals = tokenInfo?.[0]?.decimals || 18;
 			const tokenPrice = formatUnit(txData.price, tokenDecimals) || 0;
 			const collection = await CollectionsController.findOne({ address: txData.collection })
@@ -453,7 +453,7 @@ const marketHandler = async (tx: any, id: string) => {
 			const tokenInfo = await PaylableTokensController.find({
 				address: txData.acceptedToken
 			});
-			const tokenSymbol = tokenInfo?.[0]?.symbol || "ETH";
+			const tokenSymbol = tokenInfo?.[0]?.symbol || "MATIC";
 			const tokenDecimals = tokenInfo?.[0]?.decimals || 18;
 			const tokenPrice = formatUnit(txData.price, tokenDecimals) || 0;
 			const collection = await CollectionsController.findOne({ address: txData.collection })
@@ -682,7 +682,7 @@ const marketHandler = async (tx: any, id: string) => {
 				const marketData = {
 					nftCollection: txData.collection.toUpperCase(),
 					id: txData.nftid,
-					acceptedToken: "ETH",
+					acceptedToken: "MATIC",
 					price: 0,
 					saleType: "",
 					owner: txData.owner,
@@ -693,7 +693,7 @@ const marketHandler = async (tx: any, id: string) => {
 				const orderBook = {
 					nftCollection: txData.collection.toUpperCase(),
 					id: txData.nftid,
-					acceptedToken: "ETH",
+					acceptedToken: "MATIC",
 					price: 0,
 					type: "",
 					owner: txData.owner,
@@ -751,7 +751,7 @@ const marketHandler = async (tx: any, id: string) => {
 				// await NFTMarketDatasController.create({
 				// 	nftCollection: txData.collection.toUpperCase(),
 				// 	id: txData.nftid,
-				// 	acceptedToken: "ETH",
+				// 	acceptedToken: "MATIC",
 				// 	price: 0,
 				// 	saleType: "",
 				// 	owner: txData.owner,
@@ -762,7 +762,7 @@ const marketHandler = async (tx: any, id: string) => {
 				// await NFTOrderBookController.create({
 				// 	nftCollection: txData.collection.toUpperCase(),
 				// 	id: txData.nftid,
-				// 	acceptedToken: "ETH",
+				// 	acceptedToken: "MATIC",
 				// 	price: 0,
 				// 	type: "",
 				// 	owner: txData.owner,
@@ -800,7 +800,7 @@ const marketHandler = async (tx: any, id: string) => {
 					params: [
 						{
 							type: "acceptedToken",
-							value: "ETH"
+							value: "MATIC"
 						},
 						{
 							type: "price",
@@ -980,7 +980,7 @@ const marketHandler = async (tx: any, id: string) => {
 				params: [
 					{
 						type: "acceptedToken",
-						value: "ETH"
+						value: "MATIC"
 					},
 					{
 						type: "price",
@@ -1007,7 +1007,7 @@ const marketHandler = async (tx: any, id: string) => {
 				params: [
 					{
 						type: "acceptedToken",
-						value: "ETH"
+						value: "MATIC"
 					},
 					{
 						type: "price",

@@ -5,7 +5,6 @@ const title = config.RAMPTITLE;
 const img = config.RAMPIMG;
 const description = config.RAMPDESCRIPTION;
 const timeout_in_sec = config.RAMPTIMEOUTINSEC;
-const defaultAddress = config.ETH;
 
 const rampSchema = new Schema({
     email: String,
@@ -72,16 +71,16 @@ const rampSchema = new Schema({
         type: String,
         'default': ''
     },
-    crypto_data: {
-        currency: {
-            type: String,
-            'default': 'ETH'
-        },
-        address: {
-            type: String,
-            'default': defaultAddress
-        }
-    },
+    // crypto_data: {
+    //     currency: {
+    //         type: String,
+    //         'default': 'MATIC'
+    //     },
+    //     address: {
+    //         type: String,
+    //         'default': defaultAddress
+    //     }
+    // },
     state: {
         type: String,
         'default': 'pending'

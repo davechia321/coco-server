@@ -1,7 +1,7 @@
 import { ethers } from 'ethers';
 import Config from "../../../config.json";
 
-const supportChainId = Number(Config.CHAINID || 11155111);
+const supportChainId = Number(Config.CHAINID || 80001);
 
 export const RPCS = {
     1: "https://eth-mainnet.g.alchemy.com/v2/fhCdKI9G1b1r60Iwo-Pf3DQDtVf_JCsN",

@@ -1,5 +1,3 @@
-import { ethers } from "ethers";
-import { NFTSync } from "../handlers/sync";
 import { UserController } from "../../user/controller";
 import { supportChainId } from "../contracts/providers";
 import { getNFTContract } from "../contracts";
@@ -8,8 +6,6 @@ import { CollectionCacheController, CollectionsController, GasController, Paylab
 import { ZeroAddress, getTransaction, nftContractDeploy, nftContractGasEstimate, toChecksumAddress, getIdByHash } from "../../utils/blockchain";
 import { NFTMarketDatasController } from "../controller/nft";
 import { Now, addToIpfs, getValidHttpUrl } from "../../utils";
-import { NftActivityWebhook, NftMetadata } from "alchemy-sdk";
-import { blockchainAPI } from "../api";
 
 const BlockchainService = {
     createCollectionMetamask: async (data: any) => {
