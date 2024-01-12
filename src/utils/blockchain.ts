@@ -86,7 +86,7 @@ export const handleEvent = async (props: any) => {
 	const handleEvent = async () => {
 		try {
 			try {
-				var blockNumber = (await BlockNumController.find({ id: id })).latestBlock;
+				var blockNumber = (await BlockNumController.findOne({ id: id })).latestBlock;
 				if (!blockNumber) throw new Error("not find");
 			} catch (err) {
 				blockNumber = await provider?.getBlockNumber();

@@ -14,7 +14,7 @@ import { formatUnit } from "../../utils/bigmath";
 import Abis from '../../blockchain/contracts/abi/abis.json'
 import Addresses from '../../blockchain/contracts/abi/addresses.json';
 import { Now, getValidHttpUrl, handleEvent } from "../../utils";
-import { decodeByte32String, getImgFromTokenId, getTransaction } from "../../utils/blockchain";
+import { decodeByte32String, getImgFromTokenId, getTransaction, toChecksumAddress } from "../../utils/blockchain";
 import BlockchainService from "../services";
 
 
@@ -1049,7 +1049,7 @@ const marketHandler = async (tx: any, id: string) => {
 
 const nftEventHandler = async (address: string, times: number = 15) => {
 	handleEvent({
-		id: address,
+		id: toChecksumAddress(address),
 		provider: provider,
 		contract: getNFTContract(address),
 		event: 'Transfer',

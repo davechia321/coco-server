@@ -662,22 +662,23 @@ const resolvers = {
       try {
         const token = args.token || "";
         return jwt.verify(
-          token,
-          config.JWT_SECRET,
+          token, config.JWT_SECRET,
           async (err: any, adminData: any) => {
             if (err) return null;
-            const user = await UserController.find({
-              filter: {
-                email: adminData.admin,
-                lasttime: { "$gt": (Now() - 86400) },
-              },
-            });
-            if (user.length === 0) return null;
+            // const user = await UserController.find({
+            //   filter: {
+            //     email: adminData.admin,
+            //     lasttime: { "$gt": (Now() - 86400) },
+            //   },
+            // });
+
+            // if (user.length === 0) return null;
             const admin = await AdminController.findOne({
               filter: {
                 email: adminData.admin
               },
             });
+
             if (!admin?.allow) return null;
             const now = new Date();
             const monthlyDate = await NftTrades.aggregate([
@@ -709,29 +710,28 @@ const resolvers = {
         setlog("graphql getFee", err);
         console.log(err);
       }
-
     },
 
     getCryptoChart: async (parent: any, args: any, context: any, info: any) => {
       try {
         const token = args.token || "";
-        return jwt.verify(
-          token,
-          config.JWT_SECRET,
+        return jwt.verify(token, config.JWT_SECRET,
           async (err: any, adminData: any) => {
             if (err) return null;
-            const user = await UserController.find({
-              filter: {
-                email: adminData.admin,
-                lasttime: { "$gt": (Now() - 86400) },
-              },
-            });
-            if (user.length === 0) return null;
+            // const user = await UserController.find({
+            //   filter: {
+            //     email: adminData.admin,
+            //     lasttime: { "$gt": (Now() - 86400) },
+            //   },
+            // })
+
+            // if (user.length === 0) return null;
             const admin = await AdminController.findOne({
               filter: {
                 email: adminData.admin
               },
-            });
+            })
+
             if (!admin?.allow) return null;
             const now = new Date();
             const monthlyDate = await CryptoTrades.aggregate([
@@ -754,7 +754,7 @@ const resolvers = {
               }, {
                 $sort: { _id: -1 }
               }
-            ]);
+            ])
 
             return { data: monthlyDate }
           }
