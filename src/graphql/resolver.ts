@@ -665,14 +665,14 @@ const resolvers = {
           token, config.JWT_SECRET,
           async (err: any, adminData: any) => {
             if (err) return null;
-            // const user = await UserController.find({
-            //   filter: {
-            //     email: adminData.admin,
-            //     lasttime: { "$gt": (Now() - 86400) },
-            //   },
-            // });
+            const user = await UserController.find({
+              filter: {
+                email: adminData.admin,
+                lasttime: { "$gt": (Now() - 86400) },
+              },
+            });
 
-            // if (user.length === 0) return null;
+            if (user.length === 0) return null;
             const admin = await AdminController.findOne({
               filter: {
                 email: adminData.admin
@@ -718,14 +718,14 @@ const resolvers = {
         return jwt.verify(token, config.JWT_SECRET,
           async (err: any, adminData: any) => {
             if (err) return null;
-            // const user = await UserController.find({
-            //   filter: {
-            //     email: adminData.admin,
-            //     lasttime: { "$gt": (Now() - 86400) },
-            //   },
-            // })
+            const user = await UserController.find({
+              filter: {
+                email: adminData.admin,
+                lasttime: { "$gt": (Now() - 86400) },
+              },
+            })
 
-            // if (user.length === 0) return null;
+            if (user.length === 0) return null;
             const admin = await AdminController.findOne({
               filter: {
                 email: adminData.admin
