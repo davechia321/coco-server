@@ -89,6 +89,7 @@ const purchaseServices = {
 
     if (result.state === "pending") {
       const valid = purchaseServices.validateExpiry(result.timeout_in_sec, result.created_date);
+
       if (valid) {
         purchaseServices.lazyMintNFT(result.payer_email, result.invoice_id);
         await rampPaymentData.RampPaymentDB.update({ filter: { invoice_id: invoiceID, key: key }, update: { state: "completed" } });
@@ -186,10 +187,10 @@ const purchaseServices = {
       // var tx = await nftContract.connect(signer).mintTo(userWallet, invoiceID);
       // await tx.wait();
 
-      const imgHash = config.NFTimage
       const name = config.NFTname;
+      const imgHash = config.NFTimage
       const collection = config.NFTcollection;
-      const attributes = [{ "key": "Invoice", "value": `${invoiceID}` }];
+      const attributes = [{ "key": "Invoice", "value": `${invoiceID}`, "amount": "60" }];
 
       const metadata = {
         name: name,
@@ -199,6 +200,7 @@ const purchaseServices = {
         image: imgHash,
         attributes: attributes
       }
+
       const metaHash = await addToIpfs(JSON.stringify(metadata)) as string;
       const tokenUrl = getValidHttpUrl(metaHash)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
       let id = getIdByHash(metaHash)

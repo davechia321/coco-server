@@ -95,7 +95,6 @@ const onrampController = {
       })
 
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
-
       const user_redirect_url = `${frontend_baseUrl}/check-ramppayment/${orderId}`;
 
       const reqData = {
@@ -113,13 +112,11 @@ const onrampController = {
       }
 
       const result = await axios.post(
-        ramp_baseUrl,
-        reqData,
-        {
-          headers: { "x-xco-authorization": ramp_api }
-        })
-      const invoice_id = result.data[0].invoice_id
+        ramp_baseUrl, reqData,
+        { headers: { "x-xco-authorization": ramp_api } }
+      )
 
+      const invoice_id = result.data[0].invoice_id
       console.log(result.data[0]);
 
       if (!invoice_id) {
@@ -167,7 +164,6 @@ const onrampController = {
       if (!result) throw new Error("failure")
       await purchaseServices.updataPaymentState(invoiceID, key)
       return res.status(200).send({ state: "success" });
-
     } catch (err: any) {
       console.log("checkpay error", err);
       return res.status(200).send({ state: "failure", message: err.message });
