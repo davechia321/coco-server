@@ -4,6 +4,7 @@ import cryptoRampData from "../data-access";
 import cryptoPurchaseService from "../services";
 import GasStationService from "../../gasstation/service";
 import config from '../../../config.json';
+import { AdminSettingController } from "../../admin/controller/setting";
 
 const backend_baseUrl = config.BASE_BACKEND_URL;
 const frontend_baseUrl = config.BASE_FRONTEND_URL;
@@ -69,8 +70,12 @@ const onrampController = {
       const payerInfo = await cryptoRampData.CryptoRampDB.findOne({ filter: { order_id: orderId } })
       const user_redirect_url = `${frontend_baseUrl}/check-cryptoramp/${orderId}`;
 
+      const adminSetting = await AdminSettingController.getSetting();
+      const pay_amount = Number(payerInfo.fiat_amount);
+      const commitionAmount = pay_amount * Number(adminSetting.cryptoPaymentFee) / 100;
+
       const reqData: any = {
-        fiat_amount: Number(payerInfo.fiat_amount),
+        fiat_amount: pay_amount + commitionAmount,
         fiat_currency: payerInfo.fiat_currency,
         payment_ack_url: payerInfo.payment_ack_url,
         cancel_callback: payerInfo.cancel_callback,
@@ -81,16 +86,15 @@ const onrampController = {
           merchant_customer_id: payerInfo.billing_details.merchant_customer_id
         }
       }
+
       if (!isMetamask) {
         reqData.billing_details.payer_email = payerInfo.email;
       }
 
       const result = await axios.post(
-        ramp_url,
-        reqData,
-        {
-          headers: { "x-xco-authorization": ramp_api }
-        })
+        ramp_url, reqData,
+        { headers: { "x-xco-authorization": ramp_api } }
+      )
 
       const invoice_id = result.data[0].invoice_id
       console.log(result.data[0]);

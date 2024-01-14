@@ -3,6 +3,7 @@ import { Response, Request } from "express";
 import rampPaymentData from "../data-access";
 import config from '../../../config.json';
 import purchaseServices from "../services";
+import { AdminSettingController } from "../../admin/controller/setting";
 
 const backend_baseUrl = config.BASE_BACKEND_URL;
 const frontend_baseUrl = config.BASE_FRONTEND_URL;
@@ -30,6 +31,7 @@ const onrampController = {
       if (!tempAmount || tempAmount < ramp_min_amount || tempAmount > ramp_max_amount) {
         throw new Error("amountOfMoney invalid");
       }
+
       const userAddress = await purchaseServices.getUserWallet(email);
       const customer_id = await purchaseServices.getCustomerID(userAddress);
       const reqAmount = tempAmount * 100;
@@ -46,6 +48,7 @@ const onrampController = {
           merchant_customer_id: customer_id,
         }
       }
+
       await rampPaymentData.RampPaymentDB.create(reqData);
       const tempUrl = frontend_baseUrl + '/create-ramppayment/' + reqid;
       return res.status(200).send({ state: "success", redirectUrl: tempUrl });
@@ -60,12 +63,21 @@ const onrampController = {
       console.log("prepay", req.body)
       const order_id = req.body.order_id
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: order_id } })
+      const adminSetting = await AdminSettingController.getSetting();
+
       if (!payerInfo) {
         return res.status(200).send({ state: "failure" })
       }
-      const fiat_amount = payerInfo.fiat_amount;
+
+      const fiat_amount = Number(payerInfo.fiat_amount);
+      const commitionAmount = fiat_amount * Number(adminSetting.nftpaymentFee) / 100;
       const payer_email = payerInfo.payer_email;
-      return res.status(200).send({ state: "success", fiat_amount: fiat_amount, payer_email: payer_email });
+
+      return res.status(200).send({
+        state: "success",
+        payer_email: payer_email,
+        fiat_amount: fiat_amount + commitionAmount,
+      })
     } catch (err: any) {
       console.log('prepay error', err);
       return res.status(200).send({ state: "failure" })
@@ -79,7 +91,10 @@ const onrampController = {
       const orderId = data.orderid;
       const key = purchaseServices.getKey();
       const now = new Date().getTime();
+
       const orderInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
+      const adminSetting = await AdminSettingController.getSetting();
+
       if (!orderInfo) {
         return res.status(200).send({ state: "failure" })
       }
@@ -97,8 +112,12 @@ const onrampController = {
       const payerInfo = await rampPaymentData.RampPaymentDB.findOne({ filter: { order_id: orderId } });
       const user_redirect_url = `${frontend_baseUrl}/check-ramppayment/${orderId}`;
 
+      const fiat_amount = Number(payerInfo.fiat_amount);
+      const commitionAmount = fiat_amount * Number(adminSetting.nftpaymentFee) / 100;
+
+
       const reqData = {
-        fiat_amount: Number(payerInfo.fiat_amount),
+        fiat_amount: fiat_amount + commitionAmount,
         fiat_currency: payerInfo.fiat_currency,
         payment_ack_url: payerInfo.payment_ack_url,
         cancel_callback: payerInfo.cancel_callback,

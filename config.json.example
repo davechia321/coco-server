@@ -33,6 +33,8 @@
     "ADMINTREASURY": 
     "nftTradeFee": 
     "exchangeFee": 
+    "nftpaymentFee": 
+    "cryptoPaymentFee": 
     "Max_ETH_Buy_Amount": 
     "Max_USDT_Buy_Amount": 
     "admin_wallet": 

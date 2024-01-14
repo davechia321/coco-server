@@ -123,7 +123,7 @@ const Routes = async (router: express.Router) => {
 	// router.post("/purchase/create-ayment", Purchase.controllers.createPayment);
 	// router.post("/purchase/checkPayment", Purchase.controllers.confirmPaymentPage);
 
-	//onramp
+	//onramp (oter user nftpayment system)
 	router.post("/purchase", PurchaseRamp.controllers.pay);
 	router.post("/purchase/prepayment", PurchaseRamp.controllers.prepay);
 	router.post("/purchase/payment", PurchaseRamp.controllers.createpay);

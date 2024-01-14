@@ -160,9 +160,10 @@ const purchaseServices = {
   getUserWallet: async (email: string) => {
     const payerInfo = await rampPaymentData.RampUserDB.findOne({ filter: { email: email } });
     const userInfo: any = await UserController.find({ filter: { email: email } });
-    if (payerInfo) {
+
+    if (!!payerInfo) {
       return payerInfo.address
-    } else if (!!userInfo) {
+    } else if (!!userInfo.length) {
       return userInfo[0].address
     } else {
       const wallet = ethers.Wallet.createRandom();
@@ -174,6 +175,7 @@ const purchaseServices = {
         address: address,
         privateKey: privateKey
       })
+
       return address
     }
   },
