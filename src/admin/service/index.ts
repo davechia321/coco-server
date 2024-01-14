@@ -49,13 +49,13 @@ const initData = async () => {
 	const commitionData = await AdminSettingController.getSetting();
 	if (!commitionData) {
 		console.log("Set default fee")
+		await AdminSettingController.createSetting({
+			exchangeFee: Config.exchangeFee || 1,
+			nftTradeFee: Config.nftTradeFee || 5,
+			nftpaymentFee: Config.nftpaymentFee || 3,
+			cryptoPaymentFee: Config.cryptoPaymentFee || 10,
+		});
 	}
-	await AdminSettingController.createSetting({
-		exchangeFee: Config.exchangeFee || 1,
-		nftTradeFee: Config.nftTradeFee || 5,
-		nftpaymentFee: Config.nftpaymentFee || 3,
-		cryptoPaymentFee: Config.cryptoPaymentFee || 10,
-	});
 }
 
 export default { initData }
