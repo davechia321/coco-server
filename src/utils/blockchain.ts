@@ -336,8 +336,8 @@ export const getEthBalance = async (address: string) => {
 	return balance;
 }
 
-export const nftContractDeploy = async (props: { privateKey: string, name: string }) => {
-	let { privateKey, name } = props;
+export const nftContractDeploy = async (props: { privateKey: string, name: string, symbol: string }) => {
+	let { privateKey, name, symbol } = props;
 	if (privateKey === "admin") {
 		const nftAdminKey = (await AdminWalletController.findOne({ type: "nft" }))?.privatekey || null;
 		privateKey = nftAdminKey;
@@ -345,19 +345,18 @@ export const nftContractDeploy = async (props: { privateKey: string, name: strin
 	let wallet = new ethers.Wallet(privateKey, provider);
 	let factory = new ethers.ContractFactory(Abis.NFT, Bytecode.NFT, wallet);
 	const price = await gasPrice()
-	let contract = await factory.deploy(name, name + " NFT",
-		{
-			gasPrice: ethers.utils.parseUnits(price, "gwei"),
-		}
+	let contract = await factory.deploy(name, symbol,
+		{ gasPrice: ethers.utils.parseUnits(price, "gwei") }
 	);
+
 	await contract.deployed();
 	return contract;
 };
 
 
-export const nftContractGasEstimate = async (props: { privateKey: string, name: string }) => {
+export const nftContractGasEstimate = async (props: { privateKey: string, name: string, symbol: string }) => {
 	try {
-		let { privateKey, name } = props;
+		let { privateKey, name, symbol } = props;
 		if (privateKey === "admin") {
 			const nftAdminKey = (await AdminWalletController.findOne({ type: "nft" }))?.privatekey || null;
 			privateKey = nftAdminKey;
@@ -365,7 +364,7 @@ export const nftContractGasEstimate = async (props: { privateKey: string, name: 
 		let wallet = new ethers.Wallet(privateKey, provider);
 		let factory = new ethers.ContractFactory(Abis.NFT, Bytecode.NFT, wallet);
 		const price = await gasPrice()
-		const tx = factory.getDeployTransaction(name, name + ' NFT')
+		const tx = factory.getDeployTransaction(name, symbol)
 		let estimatedGas = await provider?.estimateGas(tx);
 		const gasFee = Number(price) * Number(formatUnit(estimatedGas, 9));
 		return {

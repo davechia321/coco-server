@@ -14,7 +14,7 @@ import BlockchainService from "../services";
 
 const create = async (req: Request | any, res: Response) => {
 	try {
-		const { name, slugurl, description, categori, url, pick, fee, twitter, discord, instagram, creator, address, hash, isMetamask, cover_image, collection_image } = req.body;
+		const { name, symbol, slugurl, description, categori, url, pick, fee, twitter, discord, instagram, creator, address, hash, isMetamask, cover_image, collection_image } = req.body;
 		// let caAddress = null;
 		const existsCollection = await CollectionsController.find({
 			url: slugurl
@@ -26,6 +26,7 @@ const create = async (req: Request | any, res: Response) => {
 		if (existsCollection?.length > 0) {
 			return res.status(200).send({ message: "exists same slugurl" });
 		}
+
 		if (isMetamask === "1" && address && hash) {
 			const coverImageHash = await addToIpfs(req.files?.coverImage?.data);
 			const coverImage = Config.IPFS_BASEURL + coverImageHash;
@@ -34,6 +35,7 @@ const create = async (req: Request | any, res: Response) => {
 			const userAddress = req.user.address;
 			const data = {
 				name: name,
+				symbol: symbol,
 				slugurl: slugurl,
 				description: description,
 				categori: categori,
@@ -85,6 +87,7 @@ const create = async (req: Request | any, res: Response) => {
 
 				const data = {
 					name: name,
+					symbol: symbol,
 					slugurl: slugurl,
 					description: description,
 					categori: categori,

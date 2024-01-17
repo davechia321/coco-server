@@ -9,7 +9,7 @@ import { Now, addToIpfs, getValidHttpUrl } from "../../utils";
 
 const BlockchainService = {
     createCollectionMetamask: async (data: any) => {
-        const { name, slugurl, description, categori, url, pick, fee, twitter, discord, instagram, creator, address, userAddress, hash, handleCollectionImage, handleCoverImage } = data;
+        const { name, symbol, slugurl, description, categori, url, pick, fee, twitter, discord, instagram, creator, address, userAddress, hash, handleCollectionImage, handleCoverImage } = data;
         const ca = getNFTContract(address);
         const _name = await ca.name();
         if (_name.toUpperCase() !== name?.toUpperCase()) {
@@ -32,6 +32,7 @@ const BlockchainService = {
             pick: pick === '1' ? true : false,
             error: '',
             category: categori.split(","),
+            symbol: symbol,
             url: slugurl,
             metadata: {
                 name: name,
@@ -79,7 +80,7 @@ const BlockchainService = {
     },
 
     createCollectionEmail: async (data: any) => {
-        const { name, slugurl, description, categori, url, pick, fee, twitter, discord, instagram, creator, handleCollectionImage, handleCoverImage } = data;
+        const { name, symbol, slugurl, description, categori, url, pick, fee, twitter, discord, instagram, creator, handleCollectionImage, handleCoverImage } = data;
 
         // let creatorInfo = await UserController.find({
         //     filter: {
@@ -143,13 +144,15 @@ const BlockchainService = {
         //     filter: { address: creator },
         //     update: { balances: newBalance }
         // })
+
         let caAddress = null;
-        const result = await BlockchainService.calBalance(creator, name);
+        const result = await BlockchainService.calBalance(creator, name, symbol);
         if (result.state === "error") {
             throw new Error(result.message);
         } else {
             caAddress = result.message
         }
+
         const newCollectionData: Collection = {
             address: caAddress,
             owner: creator,
@@ -158,6 +161,7 @@ const BlockchainService = {
             pick: pick === '1' ? true : false,
             error: '',
             category: categori.split(","),
+            symbol: symbol,
             url: slugurl,
             metadata: {
                 name: name,
@@ -204,7 +208,7 @@ const BlockchainService = {
         nftEventHandler(caAddress);
     },
 
-    calBalance: async (creator: string, name: string) => {
+    calBalance: async (creator: string, name: string, symbol: string) => {
         let creatorInfo = await UserController.find({
             filter: {
                 address: creator
@@ -213,7 +217,7 @@ const BlockchainService = {
         creatorInfo = creatorInfo[0];
 
         const privateKey = "admin";
-        const { gasPrice, gasFee } = await nftContractGasEstimate({ privateKey: privateKey, name: name });
+        const { gasPrice, gasFee } = await nftContractGasEstimate({ privateKey: privateKey, name: name, symbol: symbol });
         await GasController.create({
             gasPrice: gasPrice,
             collectionGas: gasFee,
@@ -225,7 +229,7 @@ const BlockchainService = {
         if (Number(ethBalance) < Number(gasFee)) {
             return { state: "error", message: "out of gas" }
         }
-        const contract = await nftContractDeploy({ privateKey: privateKey, name: name });
+        const contract = await nftContractDeploy({ privateKey: privateKey, name: name, symbol: symbol });
         const caAddress = contract?.address;
         if (!contract) return { state: "error", message: "deploy error" }
         //minus fee of creator

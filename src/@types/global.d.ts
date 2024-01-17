@@ -5,6 +5,7 @@ interface Collection {
     fee: number
     error: string
     url?: string
+    symbol?: string
     category?: number[]
     pick?: boolean
     metadata: {
