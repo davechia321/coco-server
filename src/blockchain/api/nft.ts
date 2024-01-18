@@ -22,10 +22,9 @@ const create = async (req: Request | any, res: Response) => {
 		if (isMetamask !== '1') {
 			if (!req.user?.address) return res.status(200).send({ message: "auth error" });
 			let creatorInfo = await UserController.find({
-				filter: {
-					address: req.user.address
-				}
+				filter: { address: req.user.address }
 			}) as any;
+
 			if (creatorInfo.length === 0) {
 				return res.status(200).send({ message: "no exists address" });
 			}
@@ -33,6 +32,7 @@ const create = async (req: Request | any, res: Response) => {
 		const imageData = req.files?.image?.data;
 		const imageHash = await addToIpfs(imageData);
 		const hash = Config.IPFS_BASEURL + imageHash;
+
 		const metadata = {
 			name: name,
 			collection: collection,
@@ -41,10 +41,12 @@ const create = async (req: Request | any, res: Response) => {
 			image: hash,
 			attributes: JSON.parse(property) || []
 		}
+
 		const metaHash = await addToIpfs(JSON.stringify(metadata)) as string;
 		const tokenUrl = getValidHttpUrl(metaHash)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
 		const owner = req.user?.address;
 		let id = getIdByHash(metaHash)
+
 		id = ethers.BigNumber.from("0x" + id).toString()
 		if (isMetamask === '1') {
 			return res.status(200).send({ message: "uploaded", id: id })
@@ -67,6 +69,7 @@ const create = async (req: Request | any, res: Response) => {
 			error: "",
 			network: network
 		}
+
 		const item = {
 			nftCollection: collection,
 			id: id,
@@ -76,6 +79,7 @@ const create = async (req: Request | any, res: Response) => {
 			hide: false,
 			onChain: false
 		}
+
 		const marketData = {
 			nftCollection: collection,
 			id: id,
@@ -90,6 +94,7 @@ const create = async (req: Request | any, res: Response) => {
 			isRight: isRight === '1' ? true : false,
 			updatedBlockNum: 0,
 		}
+
 		const orderBook = {
 			nftCollection: collection,
 			id: id,
@@ -103,6 +108,7 @@ const create = async (req: Request | any, res: Response) => {
 			created: Now(),
 			updatedBlockNum: 0,
 		}
+
 		const nftActive = {
 			nftCollection: collection,
 			tokenid: id,
@@ -135,6 +141,7 @@ const create = async (req: Request | any, res: Response) => {
 		}, {
 			items: items
 		})
+
 		if (isSale) {
 			const nftActive = {
 				nftCollection: collection,

@@ -195,6 +195,7 @@ const BlockchainService = {
             floor: 0,
             bestoffer: 0,
         };
+
         await CollectionsController.create(newCollectionData);
         await CollectionCacheController.create({
             address: caAddress,
@@ -205,6 +206,7 @@ const BlockchainService = {
             floor: 0,
             bestoffer: 0,
         })
+
         nftEventHandler(caAddress);
     },
 
@@ -224,11 +226,13 @@ const BlockchainService = {
             chainId: supportChainId,
             lasttime: Now()
         })
+
         const balances = creatorInfo?.balances;
         const ethBalance = balances?.find((b) => { return b.address === ZeroAddress })?.balance || 0;
         if (Number(ethBalance) < Number(gasFee)) {
             return { state: "error", message: "out of gas" }
         }
+
         const contract = await nftContractDeploy({ privateKey: privateKey, name: name, symbol: symbol });
         const caAddress = contract?.address;
         if (!contract) return { state: "error", message: "deploy error" }
@@ -237,8 +241,7 @@ const BlockchainService = {
         balances?.forEach(element => {
             if (element?.address != ZeroAddress) {
                 newBalance.push(element)
-            }
-            else {
+            } else {
                 newBalance.push({
                     address: element?.address,
                     name: element?.name,
@@ -247,14 +250,18 @@ const BlockchainService = {
                     icon: element?.icon,
                     balance: (Number(element?.balance) - Number(gasFee)).toString()
                 })
+
                 flag = true;
             }
-        });
+        })
+
         if (!flag) {
             const tokenInfo = await PaylableTokensController.find({
                 address: ZeroAddress
-            });
+            })
+
             const token = tokenInfo[0];
+
             if (token) {
                 newBalance.push({
                     address: token?.address,
@@ -266,6 +273,7 @@ const BlockchainService = {
                 })
             }
         }
+
         await UserController.update({
             filter: { address: creator },
             update: { balances: newBalance }

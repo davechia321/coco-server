@@ -71,7 +71,6 @@ const Routes = async (router: express.Router) => {
 	router.post("/admin/set-userwallet-limit", AdminAPI.adminMiddleware, AdminAPI.setUserWalletLimit);
 	router.post("/admin/set-adminwallet-alert", AdminAPI.adminMiddleware, AdminAPI.setAdminWalletAlert);
 
-
 	// collection
 	router.post("/collection/create", UserAPI.middleware, CollectionAPI.create);
 	router.post("/collection/set-badge", UserAPI.middleware, CollectionAPI.setBadge);

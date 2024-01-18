@@ -29,10 +29,12 @@ const create = async (req: Request | any, res: Response) => {
 
 		if (isMetamask === "1" && address && hash) {
 			const coverImageHash = await addToIpfs(req.files?.coverImage?.data);
-			const coverImage = Config.IPFS_BASEURL + coverImageHash;
 			const imageHash = await addToIpfs(req.files?.image?.data);
+
+			const coverImage = Config.IPFS_BASEURL + coverImageHash;
 			const collectionImage = Config.IPFS_BASEURL + imageHash;
 			const userAddress = req.user.address;
+
 			const data = {
 				name: name,
 				symbol: symbol,
@@ -52,7 +54,9 @@ const create = async (req: Request | any, res: Response) => {
 				handleCollectionImage: collectionImage,
 				handleCoverImage: coverImage
 			}
+
 			await BlockchainService.createCollectionMetamask(data);
+
 			// handleCollectionImage = collectionImage;
 			// handleCoverImage = coverImage;
 			// caAddress = address;
@@ -69,12 +73,12 @@ const create = async (req: Request | any, res: Response) => {
 			// } else {
 			// 	return res.status(200).send({ message: "No contract creator" });
 			// }
+
 		} else if (isMetamask == "0") {
 			let creatorInfo = await UserController.find({
-				filter: {
-					address: creator
-				}
+				filter: { address: creator }
 			}) as any;
+
 			if (creatorInfo.length === 0) {
 				return res.status(200).send({ message: "No exists user." });
 			} else {
@@ -103,6 +107,7 @@ const create = async (req: Request | any, res: Response) => {
 					handleCollectionImage: collectionImage,
 					handleCoverImage: coverImage
 				}
+
 				await BlockchainService.createCollectionEmail(data);
 
 				// handleCollectionImage = collectionImage;
@@ -237,8 +242,8 @@ const uploadCollectionImage = async (req: Request | any, res: Response) => {
 		}
 
 		const coverImageHash = await addToIpfs(req.files?.coverImage?.data);
-		const coverImage = Config.IPFS_BASEURL + coverImageHash;
 		const imageHash = await addToIpfs(req.files?.image?.data);
+		const coverImage = Config.IPFS_BASEURL + coverImageHash;
 		const collectionImage = Config.IPFS_BASEURL + imageHash;
 		return res.status(200).send({ message: "success", coverImage, collectionImage });
 	} catch (err) {
@@ -346,9 +351,11 @@ const setBadge = async (req: Request | any, res: Response) => {
 const update = async (req: Request | any, res: Response) => {
 	try {
 		let { address, name, slugurl, description, categori, url, pick, fee, twitter, discord, image, coverImage, instagram, creator } = req.body;
+
 		const existsCollection = await CollectionsController.find({
 			url: slugurl
 		})
+
 		if (existsCollection?.length > 0 && existsCollection?.[0]?.address.toUpperCase() !== address.toUpperCase()) {
 			return res.status(200).send({ message: "exists same slugurl" });
 		}

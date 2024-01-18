@@ -606,12 +606,16 @@ const withdraw = async (req: Request | any, res: Response) => {
 const acceptBid = async (req: Request | any, res: Response) => {
 	try {
 		const { collectionid, nftid, _id, signature } = req.body;
-		const creator = req.user?.address;
 		const isMetamask = req.user?.isMetamask;
+		const creator = req.user?.address;
+
 		if (isMetamask) {
 			const recoverData = recoverPersonalData(`Do you want to accept bid? \n Wallet address: ${creator}`, signature)
-			if (recoverData !== creator) return res.status(200).json({ message: "invalid signature" });
+			if (recoverData !== creator) {
+				return res.status(200).json({ message: "invalid signature" });
+			}
 		}
+
 		let nftInfo = await NFTMarketDatasController.find({
 			nftCollection: collectionid,
 			id: nftid,
@@ -622,53 +626,67 @@ const acceptBid = async (req: Request | any, res: Response) => {
 			id: nftid,
 		}) as any;
 
-		if (!nftInfo || nftInfo.length === 0) return res.status(200).send({ message: "could not found selling nft" });
-		if (!orderInfo || orderInfo.length === 0) return res.status(200).send({ message: "could not found selling nft" });
+		if (!nftInfo || nftInfo.length === 0) {
+			return res.status(200).send({ message: "could not found selling nft" });
+		}
+
+		if (!orderInfo || orderInfo.length === 0) {
+			return res.status(200).send({ message: "could not found selling nft" });
+		}
+
 		nftInfo = nftInfo[0];
 		orderInfo = orderInfo[0];
 		const bidders: Bid[] = orderInfo?.bidders || [];
 		const bid = bidders.find((bd) => {
 			return bd._id?.toString() == _id
-		});
-		if (!bid) return res.status(200).json({ message: "not exists bid" });
+		})
+
+		if (!bid) {
+			return res.status(200).json({ message: "not exists bid" });
+		}
 
 		const nftowner = orderInfo?.owner;
 		if (nftowner !== creator) {
 			return res.status(200).send({ message: "not owner" });
 		}
+
 		const sellerInfo = await UserController.find({
-			filter: {
-				address: nftowner
-			}
+			filter: { address: nftowner }
 		})
-		const isSellerMetamask = !sellerInfo || sellerInfo?.length === 0 || sellerInfo[0]?.metamask;
+
 		const seller = sellerInfo[0].address;
+		const isSellerMetamask = !sellerInfo || sellerInfo?.length === 0 || sellerInfo[0]?.metamask;
 		const bidder = bidders?.find(bid => bid._id == _id)?.bidder || "";
 		const bidPrice = bidders?.find(bid => bid._id == _id)?.price || 0;
 		const bidToken = bidders?.find(bid => bid._id == _id)?.acceptedToken || "MATIC";
-		if (!bidder) return res.status(200).send({ message: "could not found bidder" });
+
+		if (!bidder) {
+			return res.status(200).send({ message: "could not found bidder" });
+		}
 
 		let bidderInfo = await UserController.find({
-			filter: {
-				address: bidder
-			}
+			filter: { address: bidder }
 		}) as any;
+
 		if (bidderInfo.length === 0) {
 			return res.status(200).send({ message: "could not found bidder" });
 		} else {
 			//move nft
-			const bidderIsMetamask = bidderInfo?.length === 0 || bidderInfo[0]?.metamask;
 			let isMinted: boolean = false;
+			const bidderIsMetamask = bidderInfo?.length === 0 || bidderInfo[0]?.metamask;
 			const nftAdminKey = (await AdminWalletController.findOne({ type: "nft" }))?.privatekey || null;
 			const ca = getNFTContractWithSigner(collectionid, nftAdminKey);
 			let owner = null;
+
 			try {
 				owner = await ca.ownerOf(nftid);
 				if (owner) isMinted = true;
 			} catch (err) {
 				isMinted = false;
 			}
+
 			const nftAdminAddress = (await AdminWalletController.findOne({ type: "nft" }))?.publickey || null;
+
 			if (bidderIsMetamask) {
 				if (isMinted) {
 					if (owner === Addresses.market) {  // in market contract
@@ -678,8 +696,7 @@ const acceptBid = async (req: Request | any, res: Response) => {
 						const tx = await marketCa.exportNFT(toChecksumAddress(collectionid), nftid, toChecksumAddress(bidder));
 						await tx.wait();
 					}
-				}
-				else {
+				} else {
 					const tokenId = nftid.length === 64 ? "0x" + nftid : nftid;
 					console.log("nft mint")
 					let tx = await ca.mint(tokenId)
@@ -694,38 +711,33 @@ const acceptBid = async (req: Request | any, res: Response) => {
 				{
 					nftCollection: collectionid,
 					id: nftid
-				},
-				{
-					owner: bidder,
-					price: 0,
-					saleType: "",
-					expiredTime: 0
-				}
-			)
-			await NFTOrderBookController.update(
-				{
-					nftCollection: collectionid,
-					id: nftid
-				},
-				{
-					owner: bidder,
-					price: 0,
-					startTime: 0,
-					endTime: 0,
-					type: '',
-					expiredTime: 0,
-					bidders: []
-				}
-			)
-			await NFTItemsController.update(
-				{
-					nftCollection: collectionid,
-					id: nftid
-				},
-				{
-					owner: bidder
-				}
-			)
+				}, {
+				owner: bidder,
+				price: 0,
+				saleType: "",
+				expiredTime: 0
+			})
+
+			await NFTOrderBookController.update({
+				nftCollection: collectionid,
+				id: nftid
+			}, {
+				owner: bidder,
+				price: 0,
+				startTime: 0,
+				endTime: 0,
+				type: '',
+				expiredTime: 0,
+				bidders: []
+			})
+
+			await NFTItemsController.update({
+				nftCollection: collectionid,
+				id: nftid
+			}, {
+				owner: bidder
+			})
+
 			await ActivitiesController.create({
 				nftCollection: collectionid,
 				tokenid: nftid,
@@ -734,45 +746,45 @@ const acceptBid = async (req: Request | any, res: Response) => {
 					{
 						type: "price",
 						value: bidPrice
-					},
-					{
+					}, {
 						type: "acceptedToken",
 						value: bidToken
-					},
-					{
+					}, {
 						type: "quantity",
 						value: 1
-					},
-					{
+					}, {
 						type: "from",
 						value: nftInfo?.owner
-					},
-					{
+					}, {
 						type: "to",
 						value: bidder
-					},
-					{
+					}, {
 						type: "created",
 						value: Now()
 					}
 				]
-			});
+			})
 
 			//add trade volume
 			let totalVolume: any = await CollectionCacheController.findOne({ address: collectionid.toUpperCase() });
+
 			totalVolume = totalVolume?.volume || 0;
 			let volumeJpy = totalVolume?.volumeJpy || 0;
 			const tokens = await PaylableTokensController.find({});
+
 			let ethValue = 0, usdValue = 0, jpyValue = 0;
 			usdValue = Number(bidPrice) * (tokens.find((token) => { return token.symbol === bidToken }).usd || 0);
 			jpyValue = Number(bidPrice) * (tokens.find((token) => { return token.symbol === bidToken }).jpy || 0);
+
 			if (bidToken === "MATIC") {
 				ethValue = bidPrice;
 			} else {
 				ethValue = Number(usdValue) / (tokens.find((token) => { return token.symbol === "MATIC" }).usd || 1);
 			}
+
 			totalVolume = totalVolume + usdValue;
 			volumeJpy = volumeJpy + jpyValue;
+
 			await CollectionCacheController.update({
 				address: collectionid.toUpperCase()
 			}, {
@@ -781,14 +793,14 @@ const acceptBid = async (req: Request | any, res: Response) => {
 			})
 
 			const collectionInfo = await CollectionsController.find({ address: collectionid.toUpperCase() })
-			const fee = collectionInfo?.[0]?.fee || 0.5;
 			const serviceFee = (await AdminSettingController.getSetting())?.nftTradeFee || 1;
 			const creator = toChecksumAddress(collectionInfo?.[0]?.owner);
+			const fee = collectionInfo?.[0]?.fee || 0.5;
+
 			const sellerReturnAmount = Number(Number(bidPrice - (bidPrice / 100 * (fee + serviceFee))).toFixed(8));
 			const creatorFeeAmount = Number(Number(bidPrice / 100 * fee).toFixed(8));
-			const tokenInfo = await PaylableTokensController.find({
-				symbol: bidToken
-			});
+
+			const tokenInfo = await PaylableTokensController.find({ symbol: bidToken })
 			const token = tokenInfo[0];
 
 			//add alert and history
@@ -807,6 +819,7 @@ const acceptBid = async (req: Request | any, res: Response) => {
 				tokenId: nftid,
 				img: img?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
 			})
+
 			await AlertController.create({
 				type: "nft",
 				email: "",
@@ -821,9 +834,11 @@ const acceptBid = async (req: Request | any, res: Response) => {
 				tokenId: nftid,
 				img: img?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
 			})
+
 			const date = new Date().toLocaleDateString();
 			const feeSymbol = (bidPrice / 100 * (serviceFee));
 			const feeJpy = feeSymbol * (tokens.find((token) => { return token.symbol === bidToken }).jpy || 0);
+
 			await TradeHistoryController.create({
 				date: date,
 				tradeVolumeUsd: usdValue,
@@ -848,8 +863,7 @@ const acceptBid = async (req: Request | any, res: Response) => {
 					tx: "",
 					status: "pending"
 				})
-			}
-			else {
+			} else {
 				await addUserInternalBalance([seller], token.address, [sellerReturnAmount])
 			}
 
@@ -863,9 +877,11 @@ const acceptBid = async (req: Request | any, res: Response) => {
 					if (bid._id.toString() != _id) {
 						_bids.push(bid)
 					}
-				});
+				})
+
 				await refundToBidders(_bids, collectionid, nftid)
 			}
+
 			return res.status(200).send({ message: "success" });
 		}
 	} catch (err) {
