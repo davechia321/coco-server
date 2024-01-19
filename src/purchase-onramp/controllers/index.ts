@@ -182,6 +182,7 @@ const onrampController = {
       const result = await rampPaymentData.RampPaymentDB.findOne({ filter: { invoice_id: invoiceID, key: key } });
       if (!result) throw new Error("failure")
       await purchaseServices.updataPaymentState(invoiceID, key)
+    await purchaseServices.paymentNotify(invoiceID,key)
       return res.status(200).send({ state: "success" });
     } catch (err: any) {
       console.log("checkpay error", err);

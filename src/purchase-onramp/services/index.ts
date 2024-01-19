@@ -112,6 +112,7 @@ const purchaseServices = {
       const form: any = new FormData();
       form.append('status', paymentInfo.state)
       form.append('transactionId', paymentInfo.transaction_id)
+      form.append('invoice_id', invoiceID)
 
       if (tx && paymentInfo) {
         // console.log('tx and paymentInfo')
