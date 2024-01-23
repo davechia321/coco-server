@@ -2,11 +2,10 @@ import { Response, Request } from "express";
 
 import { NFTSync } from "../handlers/sync";
 import { UserController } from "../../user/controller";
-import { supportChainId } from "../contracts/providers";
 import { getNFTContract } from "../contracts";
 import { nftEventHandler } from "../handlers";
-import { CollectionCacheController, CollectionsController, GasController, PaylableTokensController } from "../controller";
-import { ZeroAddress, getTransaction, nftContractDeploy, nftContractGasEstimate, toChecksumAddress } from "../../utils/blockchain";
+import { CollectionCacheController, CollectionsController } from "../controller";
+import {  toChecksumAddress } from "../../utils/blockchain";
 import Config from "../../../config.json";
 import setlog from "../../utils/setlog";
 import { Now, addToIpfs } from "../../utils";

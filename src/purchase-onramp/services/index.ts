@@ -1,15 +1,13 @@
 import rampPaymentData from "../data-access";
 import axios from "axios";
 import { ethers } from "ethers";
-import { create } from "domain";
 import crypto from 'crypto';
 import * as  Elliptic from "elliptic";
 import FormData from "form-data";
 import config from "../../../config.json";
-import { getNFTContract, getNFT_URIContract, getNFTsigner, provider } from "../../blockchain/contracts";
 import BlockchainService from "../../blockchain/services";
 import { getIdByHash, ZeroAddress } from "../../utils/blockchain";
-import { Now, addToIpfs, getValidHttpUrl } from "../../utils";
+import { Now, addToIpfs } from "../../utils";
 import { network } from "../../blockchain/contracts/providers";
 import { UserController } from "../../user/controller";
 import cryptoPurchaseService from "../../crypto-onramp/services";
@@ -208,7 +206,7 @@ const purchaseServices = {
       }
 
       const metaHash = await addToIpfs(JSON.stringify(metadata)) as string;
-      const tokenUrl = getValidHttpUrl(metaHash)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
+      const tokenUrl = config.IPFS_BASEURL + metaHash;
       let id = getIdByHash(metaHash)
       id = ethers.BigNumber.from("0x" + id).toString()
 

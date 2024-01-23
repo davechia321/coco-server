@@ -85,19 +85,16 @@ export const randomCode = () => {
 
 
 function getValidHttpUrl(data: string) {
-	let url;
-	try {
-		url = new URL(data);
-	} catch (_) {
-		// const cid = new CID(data);
-		// ipfs hash : Qm...
-		return config.IPFS_BASEURL + data;
+	let url = new URL(data);
+
+	if (url.protocol === "http:" || url.protocol === "https:") {
+		return data;
 	}
 
-	if (url.protocol === "http:" || url.protocol === "https:") return data;
 	if (url.protocol === "ipfs:") {
-		return config.IPFS_BASEURL + url.hostname + url.pathname;
+		return config.IPFS_Import_BaseURL + url.hostname + url.pathname;
 	}
+
 	throw new Error("invalid");
 }
 

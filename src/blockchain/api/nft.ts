@@ -3,16 +3,12 @@ import { Response, Request } from "express";
 import { network } from "../contracts/providers";
 import { UserController } from "../../user/controller";
 import { FavoriteController } from "../controller/favorite";
-import { NFTMarketDatasController } from "../controller/nft";
-import { ActivitiesController, CollectionCacheController, NFTItemsController, NFTMetaDatasController, NFTOrderBookController, PaylableTokensController } from "../controller";
+import { CollectionCacheController, NFTMetaDatasController, PaylableTokensController } from "../controller";
 import Config from "../../../config.json";
 import setlog from "../../utils/setlog";
-import { Now, addToIpfs, getValidHttpUrl } from "../../utils";
+import { Now, addToIpfs } from "../../utils";
 import { ZeroAddress, estimateGasForNFTExport, getIdByHash } from "../../utils/blockchain";
 import BlockchainService from "../services";
-import { blockchainAPI } from ".";
-import { start } from "repl";
-import { text } from "stream/consumers";
 
 
 const create = async (req: Request | any, res: Response) => {
@@ -42,7 +38,7 @@ const create = async (req: Request | any, res: Response) => {
 		}
 
 		const metaHash = await addToIpfs(JSON.stringify(metadata)) as string;
-		const tokenUrl = getValidHttpUrl(metaHash)?.replace("ipfs.babylonswap.finance", "ipfs.idealbridgex.com")
+		const tokenUrl = Config.IPFS_BASEURL + metaHash
 		const owner = req.user?.address;
 		let id = getIdByHash(metaHash)
 
