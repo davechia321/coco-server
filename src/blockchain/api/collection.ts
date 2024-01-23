@@ -28,8 +28,8 @@ const create = async (req: Request | any, res: Response) => {
 		}
 
 		if (isMetamask === "1" && address && hash) {
-			const coverImageHash = await addToIpfs(req.files?.coverImage?.data);
-			const imageHash = await addToIpfs(req.files?.image?.data);
+			const coverImageHash = await addToIpfs(req.files?.coverImage);
+			const imageHash = await addToIpfs(req.files?.image);
 
 			const coverImage = Config.IPFS_BASEURL + coverImageHash;
 			const collectionImage = Config.IPFS_BASEURL + imageHash;
@@ -84,9 +84,9 @@ const create = async (req: Request | any, res: Response) => {
 			} else {
 				creatorInfo = creatorInfo[0];
 
-				const coverImageHash = await addToIpfs(req.files?.coverImage?.data);
+				const coverImageHash = await addToIpfs(req.files?.coverImage);
 				const coverImage = Config.IPFS_BASEURL + coverImageHash;
-				const imageHash = await addToIpfs(req.files?.image?.data);
+				const imageHash = await addToIpfs(req.files?.image);
 				const collectionImage = Config.IPFS_BASEURL + imageHash;
 
 				const data = {
@@ -241,8 +241,8 @@ const uploadCollectionImage = async (req: Request | any, res: Response) => {
 			return res.status(200).send({ message: "exists same slugurl" });
 		}
 
-		const coverImageHash = await addToIpfs(req.files?.coverImage?.data);
-		const imageHash = await addToIpfs(req.files?.image?.data);
+		const coverImageHash = await addToIpfs(req.files?.coverImage);
+		const imageHash = await addToIpfs(req.files?.image);
 		const coverImage = Config.IPFS_BASEURL + coverImageHash;
 		const collectionImage = Config.IPFS_BASEURL + imageHash;
 		return res.status(200).send({ message: "success", coverImage, collectionImage });
@@ -369,12 +369,12 @@ const update = async (req: Request | any, res: Response) => {
 		} else {
 			creatorInfo = creatorInfo[0];
 			if (req.files?.coverImageBlob?.data) {
-				const coverImageHash = await addToIpfs(req.files?.coverImageBlob?.data);
+				const coverImageHash = await addToIpfs(req.files?.coverImageBlob);
 				coverImage = Config.IPFS_BASEURL + coverImageHash;
 			}
 
 			if (req.files?.imageBlob?.data) {
-				const imageHash = await addToIpfs(req.files?.imageBlob?.data);
+				const imageHash = await addToIpfs(req.files?.imageBlob);
 				image = Config.IPFS_BASEURL + imageHash;
 			}
 

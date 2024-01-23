@@ -5,7 +5,7 @@ import { nftEventHandler } from "../handlers";
 import { CollectionCacheController, CollectionsController, GasController, PaylableTokensController, NFTItemsController, NFTMetaDatasController, NFTOrderBookController, ActivitiesController } from "../controller";
 import { ZeroAddress, getTransaction, nftContractDeploy, nftContractGasEstimate, toChecksumAddress, getIdByHash } from "../../utils/blockchain";
 import { NFTMarketDatasController } from "../controller/nft";
-import { Now, addToIpfs, getValidHttpUrl } from "../../utils";
+import { Now } from "../../utils";
 
 const BlockchainService = {
     createCollectionMetamask: async (data: any) => {

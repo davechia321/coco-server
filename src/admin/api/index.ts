@@ -422,7 +422,7 @@ const addPaylableToken = async (req: Request | any, res: Response) => {
   try {
     const { name, symbol, decimals, coingecko, address } = req.body;
     if (!req?.admin) return res.status(200).send({ message: "Not admin" });
-    let resultHash = await addToIpfs(req.files.icon?.data);
+    let resultHash = await addToIpfs(req.files.icon);
     var icon = config.IPFS_BASEURL + resultHash;
     const existsToken = await PaylableTokensController.find({
       address: address

@@ -29,8 +29,7 @@ const create = async (req: Request | any, res: Response) => {
 				return res.status(200).send({ message: "no exists address" });
 			}
 		}
-		const imageData = req.files?.image?.data;
-		const imageHash = await addToIpfs(imageData);
+		const imageHash = await addToIpfs(req.files?.image);
 		const hash = Config.IPFS_BASEURL + imageHash;
 
 		const metadata = {

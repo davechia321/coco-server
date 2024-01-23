@@ -6,6 +6,7 @@ import { create } from "ipfs-http-client";
 import config from "../../config.json";
 import { handleEvent, sign } from "./blockchain";
 import setlog from "./setlog";
+import sharp from "sharp";
 
 const ipfsClient = create({
 	host: config.IPFS_HOST,
@@ -120,18 +121,25 @@ const resizeFile = (imgURL: string) => {
 }
 
 const addToIpfs = (data: any, type: any = null) => {
-	let bufferfile = type ? Buffer.from(data.replace(/^data:image\/\w+;base64,/, ""), 'base64') : Buffer.from(data);
+	let isFile = !!data?.mimetype && !!data?.name;
+	let uploadData = isFile ? data.data : data;
+	let bufferfile = type ? Buffer.from(uploadData.replace(/^data:image\/\w+;base64,/, ""), 'base64') : Buffer.from(uploadData);
+
 	return new Promise(async (resolve, reject) => {
 		try {
-			let file = await ipfsClient.add(bufferfile);
-			if (file === undefined) {
-				return reject('ipfs error');
+			if (isFile) {
+				const isAvifFile = data.mimetype === 'image/avif' && data.name.endsWith('.avif');
+				if (isAvifFile) bufferfile = await sharp(data.data).png().toBuffer();
 			}
+
+			let file = await ipfsClient.add(bufferfile);
+			if (file === undefined) return reject('ipfs error');
+
 			resolve(String(file.cid));
 		} catch (err) {
 			reject(err);
 		}
-	});
+	})
 }
 
 export const callRpc = async (rpc, params?: any) => {

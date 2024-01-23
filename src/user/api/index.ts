@@ -766,7 +766,7 @@ const addConfirmCode = async (code: number, email: string, type: string, verifie
 const changeAvatar = async (req: Request | any, res: Response) => {
 	try {
 		const { address } = req.body;
-		let resultHash = await addToIpfs(req.files.avatarImage?.data);
+		let resultHash = await addToIpfs(req.files.avatarImage);
 		var avatarImg = config.IPFS_BASEURL + resultHash;
 		await UserController.update({
 			filter: { address: address, },
@@ -782,7 +782,7 @@ const changeAvatar = async (req: Request | any, res: Response) => {
 const changeBanner = async (req: Request | any, res: Response) => {
 	try {
 		const { address } = req.body;
-		let resultHash = await addToIpfs(req.files.bannerImage?.data);
+		let resultHash = await addToIpfs(req.files.bannerImage);
 		var bannerImage = config.IPFS_BASEURL + resultHash;
 		await UserController.update({
 			filter: {
