@@ -26,37 +26,48 @@ export const handleEvent = async (props: any) => {
 			// console.log("handle transactions: ", contract.address, event, latestblocknumber, blockNumber)
 
 			if (blockNumber > latestblocknumber) {
-				blockNumber =
-					blockNumber > latestblocknumber + 100
-						? latestblocknumber + 100
-						: blockNumber;
+				blockNumber = blockNumber > latestblocknumber + 100 ? latestblocknumber + 100 : blockNumber;
 				var txhistory;
+
+				if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
+					console.log("****************", 1)
+				}
+
 				if (id !== ZeroAddress) {
-					//token
-					txhistory = contract.queryFilter(
-						event,
-						latestblocknumber + 1,
-						blockNumber
-					);
+					if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
+						console.log("****************", 2)
+					}
+
+					txhistory = contract.queryFilter(event, latestblocknumber + 1, blockNumber)
+					if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
+						console.log("****************", 3)
+					}
+
 					await txhistory?.then(async (res: any) => {
+						if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
+							console.log("****************", 4, res)
+						}
 						for (var index in res) {
 							handler(res[index], id);
 						}
-					});
+					})
 				} else {
 					//native ETH
 					const json = [];
 					for (let k = latestblocknumber + 1; k <= blockNumber; k++) {
 						json.push({ jsonrpc: "2.0", method: "eth_getBlockByNumber", params: ['0x' + k.toString(16), true], id: k })
 					}
+
 					const results = await callRpc(RPCS[supportChainId], json)
 					let blockCount = 0
 					if (results && Array.isArray(results)) {
 						blockCount = results.length
+
 						for (let i of results) {
 							if (i && i.result) {
 								const raw = i.result
 								let txn = raw.transactions.length as number
+
 								if (txn) {
 									for (let tx of raw.transactions) {
 										handler(tx, id);
@@ -66,6 +77,7 @@ export const handleEvent = async (props: any) => {
 						}
 					}
 				}
+
 				latestblocknumber = blockNumber;
 				await BlockNumController.update(
 					{ id: id },
