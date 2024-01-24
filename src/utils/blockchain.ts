@@ -24,23 +24,18 @@ export const handleEvent = async (props: any) => {
 		try {
 			let blockNumber = await provider?.getBlockNumber();
 			// console.log("handle transactions: ", contract.address, event, latestblocknumber, blockNumber)
+			if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
+				console.log("****************", blockNumber)
+			}
 
 			if (blockNumber > latestblocknumber) {
 				blockNumber = blockNumber > latestblocknumber + 100 ? latestblocknumber + 100 : blockNumber;
 				var txhistory;
 
-				if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-					console.log("****************", 1)
-				}
-
 				if (id !== ZeroAddress) {
-					if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-						console.log("****************", 2)
-					}
-
 					txhistory = contract.queryFilter(event, latestblocknumber + 1, blockNumber)
 					if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-						console.log("****************", 3)
+						console.log("****************", event, latestblocknumber, blockNumber)
 					}
 
 					await txhistory?.then(async (res: any) => {
