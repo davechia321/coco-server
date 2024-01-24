@@ -22,9 +22,10 @@ export const handleEvent = async (props: any) => {
 	var latestblocknumber: any;
 	const handletransactions = async () => {
 		try {
+			console.log("******************", 1)
 			let blockNumber = await provider?.getBlockNumber();
+			console.log("******************", 2)
 			// console.log("handle transactions: ", contract.address, event, latestblocknumber, blockNumber)
-
 			if (blockNumber > latestblocknumber) {
 				blockNumber = blockNumber > latestblocknumber + 100 ? latestblocknumber + 100 : blockNumber;
 				var txhistory;
