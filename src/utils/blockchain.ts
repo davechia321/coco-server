@@ -78,7 +78,7 @@ export const handleEvent = async (props: any) => {
 			}
 		} catch (err) {
 			if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-				console.log("****************", id)
+				console.log("****************", err.reason)
 			}
 
 			if (err.reason === "missing response") {
