@@ -18,15 +18,15 @@ import setlog from "./setlog";
 // Every Block Handle
 export const handleEvent = async (props: any) => {
 	const { id, provider, contract, event, times, handler, BlockNumController } = props;
+	if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
+		console.log("****************", id)
+	}
 
 	var latestblocknumber: any;
 	const handletransactions = async () => {
 		try {
 			let blockNumber = await provider?.getBlockNumber();
 			// console.log("handle transactions: ", contract.address, event, latestblocknumber, blockNumber)
-			if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-				console.log("****************", blockNumber)
-			}
 
 			if (blockNumber > latestblocknumber) {
 				blockNumber = blockNumber > latestblocknumber + 100 ? latestblocknumber + 100 : blockNumber;
