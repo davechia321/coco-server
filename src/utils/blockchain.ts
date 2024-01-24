@@ -78,7 +78,7 @@ export const handleEvent = async (props: any) => {
 			} else if (err.reason === "could not detect network") {
 				console.log(colors.red("could not detect network"));
 			} else {
-				console.log("handletransactions err", err.reason);
+				console.log("handletransactions err", err.reason, id);
 			}
 		}
 	};
