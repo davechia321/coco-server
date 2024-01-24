@@ -22,11 +22,7 @@ export const handleEvent = async (props: any) => {
 	var latestblocknumber: any;
 	const handletransactions = async () => {
 		try {
-			if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-				console.log("******************", 1)
-			}
 			let blockNumber = await provider?.getBlockNumber();
-			console.log("******************", 2)
 			// console.log("handle transactions: ", contract.address, event, latestblocknumber, blockNumber)
 			if (blockNumber > latestblocknumber) {
 				blockNumber = blockNumber > latestblocknumber + 100 ? latestblocknumber + 100 : blockNumber;
@@ -34,14 +30,7 @@ export const handleEvent = async (props: any) => {
 
 				if (id !== ZeroAddress) {
 					txhistory = contract.queryFilter(event, latestblocknumber + 1, blockNumber)
-					if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-						console.log("****************", event, latestblocknumber, blockNumber)
-					}
-
 					await txhistory?.then(async (res: any) => {
-						if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-							console.log("****************", 4, res)
-						}
 						for (var index in res) {
 							handler(res[index], id);
 						}
@@ -80,16 +69,12 @@ export const handleEvent = async (props: any) => {
 				);
 			}
 		} catch (err) {
-			if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-				console.log("****************", err.reason)
-			}
-
 			if (err.reason === "missing response") {
 				console.log(colors.red("handletransactions you seem offline"));
 			} else if (err.reason === "could not detect network") {
 				console.log(colors.red("could not detect network"));
 			} else {
-				console.log("handletransactions err", err);
+				console.log("handletransactions err", err.reason, event, id);
 			}
 		}
 	};
