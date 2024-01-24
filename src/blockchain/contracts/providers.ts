@@ -12,7 +12,7 @@ export const RPCS = {
     4002: "https://fantom-testnet.public.blastapi.io",
     421613: "https://goerli-rollup.arbitrum.io/rpc",
     11155111: "https://ethereum-sepolia.blockpi.network/v1/rpc/public",
-    80001: "https://polygon-mumbai-bor.publicnode.com",
+    80001: "https://endpoints.omniatech.io/v1/matic/mumbai/public",
 }
 
 const providers: any = {
