@@ -18,9 +18,6 @@ import setlog from "./setlog";
 // Every Block Handle
 export const handleEvent = async (props: any) => {
 	const { id, provider, contract, event, times, handler, BlockNumController } = props;
-	if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
-		console.log("****************", id)
-	}
 
 	var latestblocknumber: any;
 	const handletransactions = async () => {
@@ -80,6 +77,10 @@ export const handleEvent = async (props: any) => {
 				);
 			}
 		} catch (err) {
+			if (id === "0xE920f8617C4c3d62F2Ce8043987A45D6070aE1de" && event === "Transfer") {
+				console.log("****************", id)
+			}
+
 			if (err.reason === "missing response") {
 				console.log(colors.red("handletransactions you seem offline"));
 			} else if (err.reason === "could not detect network") {
