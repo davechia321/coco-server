@@ -45,7 +45,6 @@ const AdminSettingSchema = new Schema(
 		exchangeFee: Number,
 		nftTradeFee: Number,
 		nftpaymentFee: Number,
-		cryptoPaymentFee: Number,
 	},
 	{ timestamps: true }
 );

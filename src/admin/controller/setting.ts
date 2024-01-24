@@ -10,7 +10,7 @@ const AdminSettingController = {
 		return adminSettings;
 	},
 	createSetting: async (props: any) => {
-		const { exchangeFee, nftTradeFee, nftpaymentFee, cryptoPaymentFee } = props;
+		const { exchangeFee, nftTradeFee, nftpaymentFee } = props;
 		var adminSettings = await AdminSettings.findOne();
 		if (adminSettings) {
 			return await AdminSettings.updateOne({}, {
@@ -18,7 +18,6 @@ const AdminSettingController = {
 					exchangeFee: exchangeFee,
 					nftTradeFee: nftTradeFee,
 					nftpaymentFee: nftpaymentFee,
-					cryptoPaymentFee: cryptoPaymentFee,
 				}
 			})
 		}
@@ -27,7 +26,6 @@ const AdminSettingController = {
 			exchangeFee: exchangeFee,
 			nftTradeFee: nftTradeFee,
 			nftpaymentFee: nftpaymentFee,
-			cryptoPaymentFee: cryptoPaymentFee,
 		})
 		await adminSettings.save();
 	},

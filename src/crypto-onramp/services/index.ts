@@ -31,6 +31,7 @@ const cryptoPurchaseService = {
     const fiat_amount = Number((Number(Number(buyAmount * price).toFixed(0)) * (1 + exchangeFee)).toFixed(0));
     const buyMinAmount = (Number(minAmount) / Number(price)).toFixed(3);
     const buyMaxAmount = (Number(maxAmount) / Number(price)).toFixed(3);
+
     return { fiat_amount: fiat_amount, buyMinAmount: buyMinAmount, buyMaxAmount: buyMaxAmount }
   },
 

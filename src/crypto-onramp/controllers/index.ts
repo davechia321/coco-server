@@ -39,6 +39,7 @@ const onrampController = {
 
       const { fiat_amount, buyMinAmount, buyMaxAmount } = await cryptoPurchaseService.getPrice(cryptocurrency, buyAmount, currency);
       console.log("fiat_amount  ::", fiat_amount)
+
       if (!fiat_amount || fiat_amount < minAmount || fiat_amount > maxAmount) {
         return res.status(200).send({ state: "failure", minAmount: buyMinAmount, maxAmount: buyMaxAmount })
       }
@@ -69,13 +70,10 @@ const onrampController = {
 
       const payerInfo = await cryptoRampData.CryptoRampDB.findOne({ filter: { order_id: orderId } })
       const user_redirect_url = `${frontend_baseUrl}/check-cryptoramp/${orderId}`;
-
-      const adminSetting = await AdminSettingController.getSetting();
       const pay_amount = Number(payerInfo.fiat_amount);
-      const commitionAmount = pay_amount * Number(adminSetting.cryptoPaymentFee) / 100;
 
       const reqData: any = {
-        fiat_amount: pay_amount + commitionAmount,
+        fiat_amount: pay_amount,
         fiat_currency: payerInfo.fiat_currency,
         payment_ack_url: payerInfo.payment_ack_url,
         cancel_callback: payerInfo.cancel_callback,
