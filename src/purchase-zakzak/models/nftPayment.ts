@@ -13,7 +13,8 @@ const nftPaymentSchema = new Schema({
     html: String,
     message: String,
     txid: String,
-    credit_txn: String
+    credit_txn: String,
+    redirectUrl: String
 }, { timestamps: true })
 
 const NFTpayment = mongoose.model("nftPayment", nftPaymentSchema);

@@ -10,7 +10,9 @@ import AdminSettingService from './admin/service'
 import { BalanceRequestController } from "./balance/controller";
 import { EXRequestController } from "./gasstation/controller";
 import { UserController } from "./user/controller";
-import { Purchase } from "./purchase";
+import { Purchase } from "./purchase-zakzak";
+import { PurchaseRamp } from "./purchase-onramp";
+import { CryptoRamp } from "./crypto-onramp";
 
 const Routes = async (router: express.Router) => {
 	setTimeout(() => {
@@ -69,7 +71,6 @@ const Routes = async (router: express.Router) => {
 	router.post("/admin/set-userwallet-limit", AdminAPI.adminMiddleware, AdminAPI.setUserWalletLimit);
 	router.post("/admin/set-adminwallet-alert", AdminAPI.adminMiddleware, AdminAPI.setAdminWalletAlert);
 
-
 	// collection
 	router.post("/collection/create", UserAPI.middleware, CollectionAPI.create);
 	router.post("/collection/set-badge", UserAPI.middleware, CollectionAPI.setBadge);
@@ -103,6 +104,10 @@ const Routes = async (router: express.Router) => {
 	// // credit card
 	// router.post("/payment/session-initiate", UserAPI.middleware, gasStation.newRequest);
 	// router.post("/payment/get-cache-card", UserAPI.middleware, gasStation.getCacheCard);
+	router.post("/cryptoramp/payment", UserAPI.middleware, CryptoRamp.controllers.pay);
+	router.post("/cryptoramp/checkpayment/:reqId", CryptoRamp.controllers.checkpay);
+	router.post("/cryptoramp/cancelpayment/:reqId", CryptoRamp.controllers.cancelpay);
+	router.post("/cryptoramp/confirmpayment", UserAPI.middleware, CryptoRamp.controllers.confirmpay);
 
 	// zakzak-payment 
 	router.post("/zakzak/callback-deposit", gasStation.callbackDeposit);
@@ -110,12 +115,22 @@ const Routes = async (router: express.Router) => {
 	router.post("/zakzak/payment-page", UserAPI.middleware, gasStation.checkPaymentPage);
 
 	// purchase
-	router.post("/purchase", Purchase.controllers.nftPayment);
-	router.post("/purchase/notify", Purchase.controllers.paymentNotify);
-	router.post("/purchase/confirm", Purchase.controllers.paymentConfirm);
-	router.post("/purchase/payment", Purchase.controllers.checkPaymentPage);
-	router.post("/purchase/create-ayment", Purchase.controllers.createPayment);
-	router.post("/purchase/checkPayment", Purchase.controllers.confirmPaymentPage);
+	// router.post("/purchase", Purchase.controllers.nftPayment);
+	// router.post("/purchase/notify", Purchase.controllers.paymentNotify);
+	// router.post("/purchase/confirm", Purchase.controllers.paymentConfirm);
+	// router.post("/purchase/payment", Purchase.controllers.checkPaymentPage);
+	// router.post("/purchase/create-ayment", Purchase.controllers.createPayment);
+	// router.post("/purchase/checkPayment", Purchase.controllers.confirmPaymentPage);
+
+	//onramp (oter user nftpayment system)
+	router.post("/purchase", PurchaseRamp.controllers.pay);
+	router.post("/purchase/prepayment", PurchaseRamp.controllers.prepay);
+	router.post("/purchase/payment", PurchaseRamp.controllers.createpay);
+	router.post("/purchase/checkpayment/:reqId", PurchaseRamp.controllers.checkpay);
+	router.post("/purchase/cancel", PurchaseRamp.controllers.cancel);
+	router.post("/purchase/cancelpayment/:reqId", PurchaseRamp.controllers.cancelpay);
+	router.post("/purchase/confirmpayment", PurchaseRamp.controllers.confirmpay);
+
 }
 
 export { Routes, gasStation };

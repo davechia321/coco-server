@@ -1,15 +1,15 @@
 import axios from "axios";
 import colors from "colors";
-import { Network } from "alchemy-sdk";
+
 
 import config from "../../../config.json";
-import { network } from "../contracts/providers";
-import { Now, fromBigNum, getValidHttpUrl, toBigNum } from "../../utils";
+import { alchemyNetwork, network } from "../contracts/providers";
 import { NFTMarketDatasController } from "../controller/nft";
+import { Now, fromBigNum, getValidHttpUrl } from "../../utils";
 import { getNFTContract, getNFTContract_m, marketplaceContract, multicallHelper } from "../contracts";
 import { NFTItemsController, NFTOrderBookController, NFTMetaDatasController, CollectionCacheController } from "../controller";
 
-const alchemyUrl = `https://${Network.ETH_MAINNET}.g.alchemy.com/nft/v2/${config.AlchemyApiKey}/getNFTsForCollection`
+const alchemyUrl = `https://${alchemyNetwork}.g.alchemy.com/nft/v2/${config.AlchemyApiKey}/getNFTsForCollection`
 
 const errorConsole = (title: string, message?: string | '') => {
 	console.log(colors.red(title + ' :: '), message)
@@ -46,7 +46,7 @@ const saveCollectionNfts = async (address: string, tokenIds: string[], owners: s
 				await NFTMarketDatasController.create({
 					nftCollection: address,
 					id: tokenIds[index],
-					acceptedToken: "ETH",
+					acceptedToken: "MATIC",
 					price: 0,
 					saleType: "",
 					owner: owners[index],
@@ -58,7 +58,7 @@ const saveCollectionNfts = async (address: string, tokenIds: string[], owners: s
 				await NFTOrderBookController.create({
 					nftCollection: address,
 					id: tokenIds[index],
-					acceptedToken: "ETH",
+					acceptedToken: "MATIC",
 					price: 0,
 					type: "",
 					owner: owners[index],

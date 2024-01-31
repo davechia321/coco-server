@@ -1,16 +1,17 @@
 import axios from "axios";
 import FormData from 'form-data';
-import { Response, Request } from "express";
+import { Response } from "express";
 
 import config from "../../../config.json";
 import purchaseServices from "../services";
 import purchaseDatas from "../data-access";
+import { PaylableTokensController } from "../../blockchain/controller";
 
 
 const purchaseController = {
   nftPayment: async (req: any, res: Response) => {
     try {
-      const { userId, email, amountOfMoney, transactionId, webhookUrl } = req.body;
+      const { userId, email, amountOfMoney, transactionId, webhookUrl, redirectUrl } = req.body;
       const paymentInfo = await purchaseServices.getTransaction(transactionId);
       const tempAmount: number = Number(amountOfMoney);
       const reqid = purchaseServices.getReqId();
@@ -38,14 +39,16 @@ const purchaseController = {
         html: "",
         message: "",
         txid: "",
-        credit_txn: ""
+        credit_txn: "",
+        redirectUrl: redirectUrl
       })
 
-      console.log('nft_payment_create::', userId, reqid)
-      return res.status(200).send({ redirectUrl: reqid.replace(".xxxxxx", "") })
+      console.log('nft_payment_create::', userId, reqid);
+      const tempUrl = config.BASE_FRONTEND_URL + '/create-nftpayment/';
+      return res.status(200).send({ redirectUrl: tempUrl + reqid.replace(".xxxxxx", "") });
     } catch (err) {
       console.log("purchaseController/nftPayment", err.message)
-      return res.status(500).send(err)
+      return res.status(500).send({ status: "Invalid Params" })
     }
   },
 
@@ -62,20 +65,30 @@ const purchaseController = {
         throw new Error("Page not found.");
       }
 
-      const email = paymentInfo.email
-      const userId = paymentInfo.userId
-      const amount = paymentInfo.amount
-      const signTargetStr = tempReqId + userId + email + amount
-      const signature = purchaseServices.getSignature(signTargetStr)
+      let priceRate = 1;
+      const prices = await PaylableTokensController.findOne({
+        Symbol: "USDT"
+      })
+
+      if (prices) {
+        priceRate = prices.jpy / prices.usd;
+      }
+
+      const email = paymentInfo.email;
+      const userId = paymentInfo.userId;
+      const redirectUrl = paymentInfo.redirectUrl;
+      const amount = Math.ceil(paymentInfo.amount / priceRate);
+      const signTargetStr = tempReqId + userId + email + amount;
+      const signature = purchaseServices.getSignature(signTargetStr);
 
       const form: any = new FormData();
-      form.append('reqid', tempReqId)
-      form.append('email', email)
-      form.append('userid', userId)
-      form.append('amount', amount)
-      form.append('sign', signature)
-      form.append('gobackurl', config.BASE_FRONTEND_URL + '/search-nft/')
-      form.append('callbackurl', config.BASE_BACKEND_URL + '/api/purchase/notify/')
+      form.append('reqid', tempReqId);
+      form.append('email', email);
+      form.append('userid', userId);
+      form.append('amount', amount);
+      form.append('sign', signature);
+      form.append('gobackurl', redirectUrl);
+      form.append('callbackurl', config.BASE_BACKEND_URL + '/api/purchase/notify/');
 
       let result = await axios.post(config.ZAKZAKPAYMENT_URL + '/creditdeposit/', form, {
         headers: form.getHeaders()
@@ -86,7 +99,7 @@ const purchaseController = {
         update: { html: result.data },
       })
 
-      return res.status(200).send({ state: 'success', redirectUrl: reqId })
+      return res.status(200).send({ state: 'success', redirectUrl: reqId });
     } catch (err) {
       console.log("purchaseController/createPayment", err.message)
       return res.status(200).send({ state: 'failure', redirectUrl: '' })
@@ -198,20 +211,31 @@ const purchaseController = {
       const { reqId } = req.body
       const tempReqId = reqId + '.xxxxxx'
 
+      let tempState = "create";
       let checkPage = await purchaseDatas.nftPaymentDB.findOne({
         filter: { reqID: tempReqId }
       })
 
-      if (!checkPage || checkPage?.html) {
+      if (!checkPage) {
         throw new Error("Page not found.");
+      } else if (checkPage.status === "completed") {
+        tempState = "completed";
+      } else if (checkPage.status === "pending" && checkPage.html) {
+        tempState = "pending";
       }
 
-      return res.status(200).send({ state: 'success', amount: checkPage.amount })
+      const result = {
+        state: tempState,
+        amount: checkPage.amount,
+        goBackUrl: checkPage.redirectUrl || '/'
+      }
+
+      return res.status(200).send(result)
     } catch (err) {
       console.log(err.message)
-      return res.status(200).send({ state: 'failure', amount: 0 })
+      return res.status(404).send()
     }
-  }
+  },
 }
 
 export default purchaseController;

@@ -9,6 +9,7 @@ import { badd, bmul, formatUnit } from "./bigmath";
 import AdminWalletController from '../admin/controller/wallet';
 import { getERC20Contract, getMarketplaceContractWithSigner, getNFTContract, getNFTContractWithSigner, getNFTsigner, getRouterContract } from "../blockchain/contracts";
 import { RPCS, provider, supportChainId } from "../blockchain/contracts/providers";
+import rampPaymentData from '../purchase-onramp/data-access';
 import Abis from "../blockchain/contracts/abi/abis.json";
 import Addresses from "../blockchain/contracts/abi/addresses.json";
 import Bytecode from '../blockchain/contracts/abi/bytecode.json'
@@ -16,55 +17,41 @@ import setlog from "./setlog";
 
 // Every Block Handle
 export const handleEvent = async (props: any) => {
-	const {
-		id,
-		provider,
-		contract,
-		event,
-		times,
-		handler,
-		BlockNumController,
-	} = props;
+	const { id, provider, contract, event, times, handler, BlockNumController } = props;
 
 	var latestblocknumber: any;
 	const handletransactions = async () => {
 		try {
 			let blockNumber = await provider?.getBlockNumber();
 			// console.log("handle transactions: ", contract.address, event, latestblocknumber, blockNumber)
-
 			if (blockNumber > latestblocknumber) {
-				blockNumber =
-					blockNumber > latestblocknumber + 100
-						? latestblocknumber + 100
-						: blockNumber;
+				blockNumber = blockNumber > latestblocknumber + 100 ? latestblocknumber + 100 : blockNumber;
 				var txhistory;
+
 				if (id !== ZeroAddress) {
-					//token
-					txhistory = contract.queryFilter(
-						event,
-						latestblocknumber + 1,
-						blockNumber
-					);
+					txhistory = contract.queryFilter(event, latestblocknumber + 1, blockNumber)
 					await txhistory?.then(async (res: any) => {
 						for (var index in res) {
 							handler(res[index], id);
 						}
-					});
-				}
-				else {
+					})
+				} else {
 					//native ETH
 					const json = [];
 					for (let k = latestblocknumber + 1; k <= blockNumber; k++) {
 						json.push({ jsonrpc: "2.0", method: "eth_getBlockByNumber", params: ['0x' + k.toString(16), true], id: k })
 					}
+
 					const results = await callRpc(RPCS[supportChainId], json)
 					let blockCount = 0
 					if (results && Array.isArray(results)) {
 						blockCount = results.length
+
 						for (let i of results) {
 							if (i && i.result) {
 								const raw = i.result
 								let txn = raw.transactions.length as number
+
 								if (txn) {
 									for (let tx of raw.transactions) {
 										handler(tx, id);
@@ -74,6 +61,7 @@ export const handleEvent = async (props: any) => {
 						}
 					}
 				}
+
 				latestblocknumber = blockNumber;
 				await BlockNumController.update(
 					{ id: id },
@@ -82,13 +70,11 @@ export const handleEvent = async (props: any) => {
 			}
 		} catch (err) {
 			if (err.reason === "missing response") {
-				console.log(colors.red("you seem offline"));
-			}
-			else if (err.reason === "could not detect network") {
+				console.log(colors.red("handletransactions you seem offline"));
+			} else if (err.reason === "could not detect network") {
 				console.log(colors.red("could not detect network"));
-			}
-			else {
-				console.log("handletransactions err", err.reason);
+			} else {
+				console.log("handletransactions err", err.reason, event, id);
 			}
 		}
 	};
@@ -96,7 +82,7 @@ export const handleEvent = async (props: any) => {
 	const handleEvent = async () => {
 		try {
 			try {
-				var blockNumber = (await BlockNumController.find({ id: id })).latestBlock;
+				var blockNumber = (await BlockNumController.findOne({ id: id })).latestBlock;
 				if (!blockNumber) throw new Error("not find");
 			} catch (err) {
 				blockNumber = await provider?.getBlockNumber();
@@ -170,7 +156,11 @@ export const toChecksumAddress = (address: string) => {
 	}
 }
 
-export const generateAddress = () => {
+export const generateAddress = async (email: string) => {
+	const payerInfo = await rampPaymentData.RampUserDB.findOne({ filter: { email: email } });
+	if (payerInfo) {
+		return { privatekey: payerInfo.privateKey, publickey: payerInfo.address };
+	}
 	const wallet = ethers.Wallet.createRandom()
 	return { privatekey: wallet.privateKey, publickey: wallet.address };
 }
@@ -342,8 +332,8 @@ export const getEthBalance = async (address: string) => {
 	return balance;
 }
 
-export const nftContractDeploy = async (props: { privateKey: string, name: string }) => {
-	let { privateKey, name } = props;
+export const nftContractDeploy = async (props: { privateKey: string, name: string, symbol: string }) => {
+	let { privateKey, name, symbol } = props;
 	if (privateKey === "admin") {
 		const nftAdminKey = (await AdminWalletController.findOne({ type: "nft" }))?.privatekey || null;
 		privateKey = nftAdminKey;
@@ -351,19 +341,18 @@ export const nftContractDeploy = async (props: { privateKey: string, name: strin
 	let wallet = new ethers.Wallet(privateKey, provider);
 	let factory = new ethers.ContractFactory(Abis.NFT, Bytecode.NFT, wallet);
 	const price = await gasPrice()
-	let contract = await factory.deploy(name, name + " NFT",
-		{
-			gasPrice: ethers.utils.parseUnits(price, "gwei"),
-		}
+	let contract = await factory.deploy(name, symbol,
+		{ gasPrice: ethers.utils.parseUnits(price, "gwei") }
 	);
+
 	await contract.deployed();
 	return contract;
 };
 
 
-export const nftContractGasEstimate = async (props: { privateKey: string, name: string }) => {
+export const nftContractGasEstimate = async (props: { privateKey: string, name: string, symbol: string }) => {
 	try {
-		let { privateKey, name } = props;
+		let { privateKey, name, symbol } = props;
 		if (privateKey === "admin") {
 			const nftAdminKey = (await AdminWalletController.findOne({ type: "nft" }))?.privatekey || null;
 			privateKey = nftAdminKey;
@@ -371,7 +360,7 @@ export const nftContractGasEstimate = async (props: { privateKey: string, name: 
 		let wallet = new ethers.Wallet(privateKey, provider);
 		let factory = new ethers.ContractFactory(Abis.NFT, Bytecode.NFT, wallet);
 		const price = await gasPrice()
-		const tx = factory.getDeployTransaction(name, name + ' NFT')
+		const tx = factory.getDeployTransaction(name, symbol)
 		let estimatedGas = await provider?.estimateGas(tx);
 		const gasFee = Number(price) * Number(formatUnit(estimatedGas, 9));
 		return {
@@ -381,7 +370,7 @@ export const nftContractGasEstimate = async (props: { privateKey: string, name: 
 		};
 	} catch (err) {
 		if (err.reason === "missing response") {
-			console.log(colors.red("you seem offline"));
+			console.log(colors.red("nftContractGasEstimate you seem offline"));
 		}
 		else if (err.reason === "could not detect network") {
 			console.log(colors.red("could not detect network"));
@@ -422,7 +411,7 @@ export const recoverPersonalData = (data: any, hash: string) => {
 		return null
 	}
 }
-0
+
 export const getImgFromTokenId = async (collectionid, nftid) => {
 	const contract = getNFTContract(collectionid.toUpperCase());
 	const metaHash = await contract.tokenURI(nftid);

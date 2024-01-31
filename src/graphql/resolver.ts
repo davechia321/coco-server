@@ -12,6 +12,7 @@ import { CategoryController, PaylableTokensController, TradeHistoryController } 
 import { CollectionCacheController, CollectionsController, NFTSearchController } from "../blockchain/controller";
 import { Now } from "../utils";
 import setlog from "../utils/setlog";
+import user from "../user/controller/user";
 
 const resolvers = {
   Query: {
@@ -35,6 +36,7 @@ const resolvers = {
         const address = args?.address || "";
         let badge = args?.badge || "";
         badge = badge.split(",");
+        // console.log('name ::', name, 'address ::', address);
         if ((badge.length === 1 && badge[0] === "") || (badge[0] === "not" && badge[1] === "not" && badge[2] === "not" && badge[3] === "not")) {
           badge = ["pending", "verified", "", "rejected"];
         }
@@ -660,8 +662,7 @@ const resolvers = {
       try {
         const token = args.token || "";
         return jwt.verify(
-          token,
-          config.JWT_SECRET,
+          token, config.JWT_SECRET,
           async (err: any, adminData: any) => {
             if (err) return null;
             const user = await UserController.find({
@@ -670,12 +671,14 @@ const resolvers = {
                 lasttime: { "$gt": (Now() - 86400) },
               },
             });
+
             if (user.length === 0) return null;
             const admin = await AdminController.findOne({
               filter: {
                 email: adminData.admin
               },
             });
+
             if (!admin?.allow) return null;
             const now = new Date();
             const monthlyDate = await NftTrades.aggregate([
@@ -707,15 +710,12 @@ const resolvers = {
         setlog("graphql getFee", err);
         console.log(err);
       }
-
     },
 
     getCryptoChart: async (parent: any, args: any, context: any, info: any) => {
       try {
         const token = args.token || "";
-        return jwt.verify(
-          token,
-          config.JWT_SECRET,
+        return jwt.verify(token, config.JWT_SECRET,
           async (err: any, adminData: any) => {
             if (err) return null;
             const user = await UserController.find({
@@ -723,13 +723,15 @@ const resolvers = {
                 email: adminData.admin,
                 lasttime: { "$gt": (Now() - 86400) },
               },
-            });
+            })
+
             if (user.length === 0) return null;
             const admin = await AdminController.findOne({
               filter: {
                 email: adminData.admin
               },
-            });
+            })
+
             if (!admin?.allow) return null;
             const now = new Date();
             const monthlyDate = await CryptoTrades.aggregate([
@@ -752,7 +754,7 @@ const resolvers = {
               }, {
                 $sort: { _id: -1 }
               }
-            ]);
+            ])
 
             return { data: monthlyDate }
           }

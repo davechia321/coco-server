@@ -33,7 +33,7 @@ const blockchainAPI = {
 		await Promise.all(promises);
 
 		//gas
-		const {gasPrice, gasLimit} = await nftContractGasEstimate({ privateKey: "admin", name: "Test" });
+		const {gasPrice, gasLimit} = await nftContractGasEstimate({ privateKey: "admin", name: "Test", symbol: "Test NFT" });
 		const gasData: GasInterface = {
 			chainId: supportChainId,
 			gasPrice: gasPrice,

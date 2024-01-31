@@ -16,4 +16,5 @@ interface NFTpaymentObject {
   message: string,
   txid: string,
   credit_txn:string
+  redirectUrl: string
 }

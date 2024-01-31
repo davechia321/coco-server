@@ -186,9 +186,8 @@ const NFTSearchController = {
           ]
         }
       },
-      // sortOperator
+      sortOperator
     ]).skip((Number(page) - 1) * Number(limit)).limit(Number(limit) * 1).exec();;
-
     return result;
   },
   setViews: async (collection: string, nftId: string) => {

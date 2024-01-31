@@ -5,6 +5,7 @@ interface Collection {
     fee: number
     error: string
     url?: string
+    symbol?: string
     category?: number[]
     pick?: boolean
     metadata: {
@@ -59,72 +60,15 @@ interface Attribute {
     value: string
 }
 
-interface NFTItem {
-    nftCollection: string
-    id: string
-    owner: string
-    creator: string
-	pick: boolean
-	hide: boolean
-	onChain: boolean
-}
-
-interface NFTMetaData {
-    nftCollection: string
-    id: string
-    metaHash: string
-    reacts?: (string)[]
-    views?: number
-    favs?: number
-    name: string
-    description: string
-    image: string
-    coverImage: string
-    externalSite?: string
-    attributes: Attribute[]
-    updatedBlockNum?: Number
-    error?: string
-    network: string
-}
-
 interface Bid {
-	bidder: string
-	price: number
-	acceptedToken: string
-	quantity?: number
-	startTime?: number
-	expiredTime: number
-	created?: Number
-	_id?: string
-}
-
-interface NFTMarketData {
-    nftCollection: string
-    id: string
-    acceptedToken: string
+    bidder: string
     price: number
-    owner: string
-    saleType: string
-    multiple: boolean
+    acceptedToken: string
+    quantity?: number
+    startTime?: number
     expiredTime: number
-    updatedBlockNum?: number
-    isDigital?: boolean
-    isCopyright?: boolean
-    isRight?: boolean
-}
-
-interface NFTOrderbook {
-    nftCollection: string,
-    id: string,
-    type: string,
-    acceptedToken: string,
-    price: number,
-    owner: string,
-    bidders?: Bid[]
-    startTime?: number,
-    endTime?: number,
-    created: number,
-    updatedBlockNum: number,
+    created?: Number
+    _id?: string
 }
 
 interface Activity {
@@ -281,20 +225,20 @@ declare interface BalanceHistoryInterface {
 
 
 declare interface TransactionResult {
-	hash: 			string
-    blockHash:		string
-    blockNumber: 	string
-    from:			string
-    gas:			string
-    gasPrice: 		string
-    input:			string
-    nonce:			string
-    r:				string
-    s:				string
-    to:				string
-    transactionIndex:string
-    v:				string
-    value:			string
+    hash: string
+    blockHash: string
+    blockNumber: string
+    from: string
+    gas: string
+    gasPrice: string
+    input: string
+    nonce: string
+    r: string
+    s: string
+    to: string
+    transactionIndex: string
+    v: string
+    value: string
 }
 
 
@@ -304,4 +248,18 @@ declare interface Alert {
         address: string
         balance: number
     }[]
+}
+
+interface ExRequest {
+    userAddress: String
+    amount: String,
+    price: String,
+    currency: String,
+    sessionId: String,
+    acceptedToken: String,
+    tokenSymbol: String,
+    tokenDecimals: Number,
+    isMetamask: Boolean,
+    status: String,
+    tx: String
 }

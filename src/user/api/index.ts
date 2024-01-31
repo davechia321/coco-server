@@ -16,7 +16,7 @@ const signup = {
 		try {
 			const { name, email, password, phone, metamask, lang }: SignupRequest = req.body;
 			if (!(email?.toString().trim() && password?.toString().trim())) return res.status(200).send({ message: "Please enter all required data." });
-			const { privatekey, publickey } = generateAddress();
+			const { privatekey, publickey } = await generateAddress(email);
 			const existsMail = await UserController.find({
 				filter: { $or: [{ email: email }, { name: name }] }
 			});
@@ -213,7 +213,7 @@ const login = async (req: Request, res: Response) => {
 					avatar_img: "",
 					metamask: true,
 					balances: []
-				};;
+				};
 				const token = jwt.sign(data, config.JWT_SECRET, {
 					expiresIn: "144h",
 				});
@@ -766,9 +766,8 @@ const addConfirmCode = async (code: number, email: string, type: string, verifie
 const changeAvatar = async (req: Request | any, res: Response) => {
 	try {
 		const { address } = req.body;
-		let resultHash = await addToIpfs(req.files.avatarImage?.data);
+		let resultHash = await addToIpfs(req.files.avatarImage);
 		var avatarImg = config.IPFS_BASEURL + resultHash;
-		
 		await UserController.update({
 			filter: { address: address, },
 			update: { avatar_img: avatarImg }
@@ -783,7 +782,7 @@ const changeAvatar = async (req: Request | any, res: Response) => {
 const changeBanner = async (req: Request | any, res: Response) => {
 	try {
 		const { address } = req.body;
-		let resultHash = await addToIpfs(req.files.bannerImage?.data);
+		let resultHash = await addToIpfs(req.files.bannerImage);
 		var bannerImage = config.IPFS_BASEURL + resultHash;
 		await UserController.update({
 			filter: {

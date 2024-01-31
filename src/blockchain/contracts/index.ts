@@ -3,6 +3,7 @@ import { Contract, Provider, setMulticallAddress } from 'ethers-multicall';
 import { provider, supportChainId } from './providers';
 import AdminWalletController from '../../admin/controller/wallet';
 import Abis from "./abi/abis.json";
+import Abis_addition from "./abi/abis_addition.json";
 import Addresses from "./abi/addresses.json";
 import RouterAbis from "./abi/router-abis.json";
 import setlog from '../../utils/setlog';
@@ -14,6 +15,7 @@ setMulticallAddress(250, "0xaeF5373b058DceacedF2995005A86aDfE860c4B4");
 setMulticallAddress(4002, "0x2baadf55fb2177e8d13708a7f09b966f671555eb");
 setMulticallAddress(421613, "0x6B3a27944A73cB7a8a12aA6C45d196732e1E3543");
 setMulticallAddress(11155111, "0x558A7Ff553A446E2612bB1E7bFe34eB24C842843");
+setMulticallAddress(80001, "0x345708d115d47CFd3AB93a40bDa2f36a2efD21be");
 
 
 const multicallProvider = new Provider(provider, supportChainId);
@@ -67,6 +69,17 @@ const getNFTContract = (address: string) => {
 		return null
 	}
 };
+
+const getNFT_URIContract = (address: string) => {
+	try {
+		if (!address) return null;
+		return new ethers.Contract(toChecksumAddress(address), Abis_addition.NFT_URI, provider);
+	} catch (err) {
+		setlog("getNFTcontract", err.message)
+		return null
+	}
+};
+
 const getNFTContractWithSigner = (address: string, privatekey: string) => {
 	try {
 		if (!address) return null;
@@ -135,6 +148,7 @@ export {
 	getERC20Contract_m,
 	getNFTContractWithSigner,
 	getNFTContract,
+	getNFT_URIContract,
 	getRouterContract,
 	getMarketplaceContractWithSigner,
 	getNFTContract_m,

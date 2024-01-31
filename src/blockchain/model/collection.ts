@@ -22,6 +22,7 @@ const NFTCollectionSchema = new Schema({
 	fee: Number,
 	error: String,
 	url: String,
+	symbol: String,
 	category: [Number],
 	chainId: Number,
 	created: Number,

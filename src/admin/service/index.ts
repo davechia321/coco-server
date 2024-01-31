@@ -14,37 +14,47 @@ const initData = async () => {
 		created: Now(),
 		allow: true
 	});
+
 	console.log("Add admin wallets")
 	await AdminWalletController.create({
 		type: 'nft',
 		publickey: Config.NFT_WALLET,
 		privatekey: Config.NFT_PRIVATEKEY
 	})
+
 	await AdminWalletController.create({
 		type: 'treasury',
 		publickey: Config.TREASURY_WALLET,
 		privatekey: Config.TREASURY_PRIVATEKEY
 	})
+
 	await AdminWalletController.create({
 		type: 'exchange',
 		publickey: Config.EXCHANGE_WALLET,
 		privatekey: Config.EXCHANGE_PRIVATEKEY
 	})
+
 	await AdminWalletController.create({
 		type: 'adminTreasury',
 		publickey: Config.ADMINTREASURY,
 		privatekey: ''
 	})
+
 	await AdminWalletController.create({
 		type: 'marketplace',
 		publickey: Addresses.market,
 		privatekey: ''
 	})
+
+	// const commitionData = await AdminSettingController.getSetting();
+	// if (!commitionData) {
 	console.log("Set default fee")
 	await AdminSettingController.createSetting({
 		exchangeFee: Config.exchangeFee || 1,
-		nftTradeFee: Config.nftTradeFee || 3
+		nftTradeFee: Config.nftTradeFee || 5,
+		nftpaymentFee: Config.nftpaymentFee || 3,
 	});
+	// }
 }
 
 export default { initData }
