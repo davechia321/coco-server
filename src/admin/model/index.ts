@@ -36,7 +36,11 @@ const AdminWalletSchema = new Schema({
 	},
 	alertLimit: [{
 		address: String,
-		balance: Number
+		balance: Number,
+		lastAlertTime: {
+			type: Number,
+			default: 0
+		}
 	}]
 });
 
