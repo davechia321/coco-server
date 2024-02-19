@@ -6,7 +6,7 @@ import * as  Elliptic from "elliptic";
 import { Response, Request } from "express";
 
 import setlog from "../../utils/setlog";
-import config from "../../../config.json";
+import config from "../../../config/config.json";
 import { toChecksumAddress } from "../../utils/blockchain";
 import { PaylableTokensController } from "../../blockchain/controller";
 import { AdminSettingController } from "../../admin/controller/setting";

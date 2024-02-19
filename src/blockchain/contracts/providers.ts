@@ -1,6 +1,6 @@
 import { ethers } from 'ethers';
 import { Network } from "alchemy-sdk";
-import Config from "../../../config.json";
+import Config from "../../../config/config.json";
 
 const supportChainId = Number(Config.CHAINID || 80001);
 
@@ -13,6 +13,7 @@ export const RPCS = {
     421613: "https://goerli-rollup.arbitrum.io/rpc",
     11155111: "https://ethereum-sepolia.blockpi.network/v1/rpc/public",
     80001: "https://polygon-mumbai-pokt.nodies.app",
+    137: "https://rpc.ankr.com/polygon",
 }
 
 const providers: any = {
@@ -24,6 +25,7 @@ const providers: any = {
     421613: new ethers.providers.JsonRpcProvider(RPCS[421613]),
     11155111: new ethers.providers.JsonRpcProvider(RPCS[11155111]),
     80001: new ethers.providers.JsonRpcProvider(RPCS[80001]),
+    137: new ethers.providers.JsonRpcProvider(RPCS[137]),
 }
 
 const networkNames = {
@@ -35,16 +37,17 @@ const networkNames = {
     421613: "Arbitrum Goerli",
     42161: 'Arbitrum',
     11155111: 'Sepolia Testnet',
-    80001: "Polygon Testnet"
+    80001: "Polygon Testnet",
+    137: "Polygon Mainnet",
 }
 
 const alchemyNetworks = {
     1: Network.ETH_MAINNET,
     5: Network.ETH_GOERLI,
-    250: Network.MATIC_MAINNET,
     421613: Network.ARB_GOERLI,
     11155111: Network.ETH_SEPOLIA,
     80001: Network.MATIC_MUMBAI,
+    137: Network.MATIC_MAINNET,
 }
 
 const network = networkNames[supportChainId]

@@ -1,9 +1,9 @@
-import AdminController from '../controller'
-import AdminWalletController from '../controller/wallet'
-import { AdminSettingController } from '../controller/setting'
-import Addresses from '../../blockchain/contracts/abi/addresses.json'
+import AdminController from '../controller';
+import AdminWalletController from '../controller/wallet';
+import { AdminSettingController } from '../controller/setting';
+import Addresses from '../../../config/addresses.json';
 import { CryptPassword, Now } from '../../utils';
-import Config from '../../../config.json'
+import Config from '../../../config/config.json'
 
 const initData = async () => {
 	console.log("Add default admin")

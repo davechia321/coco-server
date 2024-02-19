@@ -11,6 +11,7 @@
     "IPFS_PORT": 
     "IPFS_OPT": 
     "IPFS_BASEURL": 
+    "IPFS_Import_BaseURL": 
     "IPFS_HOST": 
     "Mail_Port": 
     "Mail_From": 
@@ -34,20 +35,24 @@
     "nftTradeFee": 
     "exchangeFee": 
     "nftpaymentFee": 
-    "Max_ETH_Buy_Amount": 
-    "Max_USDT_Buy_Amount": 
     "admin_wallet": 
     "AlchemyApiKey": 
     "zakzak_pk": 
-    "paymentCollection": 
     "RAMPPAYMENT_API": 
     "RAMPPAYMENT_URL": 
     "Min_Ramp_Buy_Amount": 
+    "Max_Ramp_Buy_Amount": 
+    "RAMPTIMEOUTINSEC": 
+    "RAMPTITLE": 
+    "RAMPIMG": 
+    "RAMPDESCRIPTION": 
     "BTC": 
     "MATIC": 
     "USDT": 
+    "PaymentNFTMintContractAddress": 
     "NFTcollection": 
     "NFTname": 
     "NFTimage": 
     "NFTcoverImage": 
+    "DEFAULTTOKEN": 
 }

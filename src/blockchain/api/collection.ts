@@ -6,7 +6,7 @@ import { getNFTContract } from "../contracts";
 import { nftEventHandler } from "../handlers";
 import { CollectionCacheController, CollectionsController } from "../controller";
 import {  toChecksumAddress } from "../../utils/blockchain";
-import Config from "../../../config.json";
+import Config from "../../../config/config.json";
 import setlog from "../../utils/setlog";
 import { Now, addToIpfs } from "../../utils";
 import BlockchainService from "../services";

@@ -5,7 +5,7 @@ import { UserController, AlertController, ConfirmcodeController } from '../contr
 import { CryptPassword, DecryptPassword, Now, randomCode, addToIpfs, toBigNum } from "../../utils";
 import { mailForChangeMail, mailForPassword, mailForRegister, sendEmail } from "../../utils/mail";
 import setlog from "../../utils/setlog";
-import config from "../../../config.json";
+import config from "../../../config/config.json";
 import { getMarketplaceContractWithSigner, getTreasurysigner } from "../../blockchain/contracts";
 import { parseUnit } from "../../utils/bigmath";
 import { AdminSettingController } from "../../admin/controller/setting";

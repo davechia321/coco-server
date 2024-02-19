@@ -1,6 +1,8 @@
 # env
-config.json
-config - Copy.json
+config/config.json
+config/addresses.json
+config/PaylableTokens.json
+
 .vscode
 logs
 *.log

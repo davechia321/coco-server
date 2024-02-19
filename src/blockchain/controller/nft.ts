@@ -5,7 +5,7 @@ import { CollectionsController } from "./collection";
 import PaylableTokensController from "./paylabletokens";
 import { UserController } from "../../user/controller";
 import { NFTItems, NFTMetaDatas, NFTMarketDatas, Activities, Collections } from "../model"
-import Config from "../../../config.json"
+import Config from "../../../config/config.json"
 import { addToIpfs, resizeFile } from "../../utils";
 import { encodeByte32String, toChecksumAddress } from "../../utils/blockchain";
 

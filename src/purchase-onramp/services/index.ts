@@ -4,7 +4,7 @@ import { ethers } from "ethers";
 import crypto from 'crypto';
 import * as  Elliptic from "elliptic";
 import FormData from "form-data";
-import config from "../../../config.json";
+import config from "../../../config/config.json";
 import BlockchainService from "../../blockchain/services";
 import { getIdByHash, ZeroAddress } from "../../utils/blockchain";
 import { Now, addToIpfs } from "../../utils";

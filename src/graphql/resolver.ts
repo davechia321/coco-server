@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import config from "../../config.json";
+import config from "../../config/config.json";
 import AdminController from "../admin/controller";
 import AdminWalletController from '../admin/controller/wallet'
 import { Activities, CollectionCacheData, NFTMetaDatas, NftTrades } from "../blockchain/model";

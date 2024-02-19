@@ -4,7 +4,7 @@ import { provider, supportChainId } from './providers';
 import AdminWalletController from '../../admin/controller/wallet';
 import Abis from "./abi/abis.json";
 import Abis_addition from "./abi/abis_addition.json";
-import Addresses from "./abi/addresses.json";
+import Addresses from "../../../config/addresses.json";
 import RouterAbis from "./abi/router-abis.json";
 import setlog from '../../utils/setlog';
 import { gasPrice, toChecksumAddress } from '../../utils/blockchain';
@@ -16,7 +16,7 @@ setMulticallAddress(4002, "0x2baadf55fb2177e8d13708a7f09b966f671555eb");
 setMulticallAddress(421613, "0x6B3a27944A73cB7a8a12aA6C45d196732e1E3543");
 setMulticallAddress(11155111, "0x558A7Ff553A446E2612bB1E7bFe34eB24C842843");
 setMulticallAddress(80001, "0x345708d115d47CFd3AB93a40bDa2f36a2efD21be");
-
+setMulticallAddress(137, "0x40075aDc41C8a9228558E45cCC01849A0Ee5FdC6");
 
 const multicallProvider = new Provider(provider, supportChainId);
 

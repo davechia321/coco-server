@@ -3,7 +3,7 @@ import { Response, Request } from "express";
 import cryptoRampData from "../data-access";
 import cryptoPurchaseService from "../services";
 import GasStationService from "../../gasstation/service";
-import config from '../../../config.json';
+import config from '../../../config/config.json';
 import { AdminSettingController } from "../../admin/controller/setting";
 
 const backend_baseUrl = config.BASE_BACKEND_URL;
