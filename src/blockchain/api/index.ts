@@ -1,13 +1,15 @@
 import NftApi from './nft';
 import CollectionAPI from './collection';
+
+import { Now } from "../../utils";
 import { NFTSync } from "../handlers/sync";
 import { supportChainId } from "../contracts/providers";
 import { marketEventHandler, nftEventHandler } from "../handlers";
-import { CollectionsController, GasController, PaylableTokensController, CategoryController } from "../controller";
-import { Now } from "../../utils";
 import { nftContractGasEstimate, toChecksumAddress } from "../../utils/blockchain";
+import { CollectionsController, GasController, PaylableTokensController, CategoryController } from "../controller";
+
 import MockCategory from '../mock/Category.json';
-import MockPaylableTokens from '../mock/PaylableTokens.json';
+import MockPaylableTokens from '../../../config/PaylableTokens.json';
 
 const blockchainAPI = {
 	initData: async () => {
@@ -25,7 +27,7 @@ const blockchainAPI = {
 			}
 			try {
 				await PaylableTokensController.create(newTokenData);
-				console.log("create paylable token",  newTokenData.address);
+				console.log("create paylable token", newTokenData.address);
 			} catch (err) {
 				console.log("create nftCollection error", " ", err.message);
 			}
@@ -33,7 +35,7 @@ const blockchainAPI = {
 		await Promise.all(promises);
 
 		//gas
-		const {gasPrice, gasLimit} = await nftContractGasEstimate({ privateKey: "admin", name: "Test", symbol: "Test NFT" });
+		const { gasPrice, gasLimit } = await nftContractGasEstimate({ privateKey: "admin", name: "Test", symbol: "Test NFT" });
 		const gasData: GasInterface = {
 			chainId: supportChainId,
 			gasPrice: gasPrice,
@@ -56,7 +58,7 @@ const blockchainAPI = {
 			}
 			try {
 				let res = await CategoryController.create(newCategory);
-				console.log("create category",  category);
+				console.log("create category", category);
 			} catch (err) {
 				console.log("create category error", " ", err.message);
 			}
@@ -66,15 +68,15 @@ const blockchainAPI = {
 	initEventHandlers: async () => {
 		console.log("handle Start");
 		const collections = await CollectionsController.find({});
-		collections.map((value:any) => {
-			nftEventHandler(value.address);	
+		collections.map((value: any) => {
+			nftEventHandler(value.address);
 		})
 		marketEventHandler()
 	},
 	initSync: async () => {
 		console.log("Sync Start");
 		const collections = await CollectionsController.find({});
-		const promises = collections.map(async(value:any) => {
+		const promises = collections.map(async (value: any) => {
 			await NFTSync(value.address);
 		})
 		await Promise.all(promises);

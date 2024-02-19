@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import config from '../../../config.json';
+import config from '../../../config/config.json';
 const Schema = mongoose.Schema;
 const title = config.RAMPTITLE;
 const img = config.RAMPIMG;

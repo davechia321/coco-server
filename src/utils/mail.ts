@@ -1,6 +1,6 @@
 
 import nodemailer from 'nodemailer';
-import Config from '../../config.json'
+import Config from '../../config/config.json'
 import setlog from './setlog';
 
 export const sendEmail = async (to: string, title: string, html: string, text: string) => {
@@ -28,7 +28,7 @@ export const sendEmail = async (to: string, title: string, html: string, text: s
 };
 
 export const mailForRegister = (code: number, lang: string = "jp") => {
-	if(lang === "jp") {
+	if (lang === "jp") {
 		return {
 			title: `【めちゃイケNFT】新規登録の確認コードは${code}です。`,
 			html: `
@@ -47,7 +47,7 @@ export const mailForRegister = (code: number, lang: string = "jp") => {
 	else {
 		return {
 			title: `[Mechaike NFT] The confirmation code for new registration is ${code}. `,
-			html:`
+			html: `
 			<div>
 			<p>New registration will be completed soon. </p>
 			<br/>
@@ -62,7 +62,7 @@ export const mailForRegister = (code: number, lang: string = "jp") => {
 }
 
 export const phoneForRegister = (code: number, lang: string = "jp") => {
-	if(lang === "jp") {
+	if (lang === "jp") {
 		return `あなたのめちゃイケNFTの確認コードは${code}です`
 	}
 	else {
@@ -71,7 +71,7 @@ export const phoneForRegister = (code: number, lang: string = "jp") => {
 }
 
 export const mailForChangeMail = (code: number, lang: string = "jp") => {
-	if(lang === "jp") {
+	if (lang === "jp") {
 		return {
 			title: `【めちゃイケNFT】メールアドレス変更の確認コードは${code}です。`,
 			html: `
@@ -90,7 +90,7 @@ export const mailForChangeMail = (code: number, lang: string = "jp") => {
 	else {
 		return {
 			title: `[Mechaike NFT] The confirmation code for changing your email address is ${code}. `,
-			html:`
+			html: `
 				<div>
 				<p>Your email address will be changed in a little while. </p>
 				<p>When the confirmation code input screen is displayed on Mechaike NFT, please enter the following confirmation code. </p>
@@ -106,7 +106,7 @@ export const mailForChangeMail = (code: number, lang: string = "jp") => {
 }
 
 export const mailForPassword = (code: number, lang: string = "jp") => {
-	if(lang === "jp") {
+	if (lang === "jp") {
 		return {
 			title: `【めちゃイケNFT】確認コードは${code}です。`,
 			html: `

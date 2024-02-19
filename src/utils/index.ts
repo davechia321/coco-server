@@ -3,7 +3,7 @@ import axios from "axios";
 import bcrypt from 'bcrypt'
 import { ethers } from "ethers";
 import { create } from "ipfs-http-client";
-import config from "../../config.json";
+import config from "../../config/config.json";
 import { handleEvent, sign } from "./blockchain";
 import setlog from "./setlog";
 import sharp from "sharp";

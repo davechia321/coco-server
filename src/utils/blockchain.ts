@@ -11,7 +11,7 @@ import { getERC20Contract, getMarketplaceContractWithSigner, getNFTContract, get
 import { RPCS, provider, supportChainId } from "../blockchain/contracts/providers";
 import rampPaymentData from '../purchase-onramp/data-access';
 import Abis from "../blockchain/contracts/abi/abis.json";
-import Addresses from "../blockchain/contracts/abi/addresses.json";
+import Addresses from "../../config/addresses.json";
 import Bytecode from '../blockchain/contracts/abi/bytecode.json'
 import setlog from "./setlog";
 

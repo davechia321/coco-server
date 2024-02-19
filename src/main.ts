@@ -9,7 +9,7 @@ import { expressMiddleware } from '@apollo/server/express4';
 // External Modules
 import { Routes, gasStation } from "./Routes";
 import { resolvers, typeDefs } from "./graphql";
-import config from "../config.json";
+import config from "../config/config.json";
 import setlog from "./utils/setlog";
 
 // Get router

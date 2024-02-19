@@ -2,7 +2,7 @@ import axios from "axios";
 import colors from "colors";
 
 
-import config from "../../../config.json";
+import config from "../../../config/config.json";
 import { alchemyNetwork, network } from "../contracts/providers";
 import { NFTMarketDatasController } from "../controller/nft";
 import { Now, fromBigNum, getValidHttpUrl } from "../../utils";

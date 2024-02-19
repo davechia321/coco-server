@@ -5,7 +5,7 @@ import { PaylableTokensController } from "../../blockchain/controller";
 import { AlertController } from "../../user/controller";
 import { addUserInternalBalance } from "../../balance/api/service";
 import { AdminSettingController } from '../../admin/controller/setting';
-import config from '../../../config.json';
+import config from '../../../config/config.json';
 import { Now } from '../../utils';
 
 const ec = new Elliptic.ec("secp256k1");

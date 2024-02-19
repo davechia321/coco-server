@@ -4,7 +4,7 @@ import { network } from "../contracts/providers";
 import { UserController } from "../../user/controller";
 import { FavoriteController } from "../controller/favorite";
 import { CollectionCacheController, NFTMetaDatasController, PaylableTokensController } from "../controller";
-import Config from "../../../config.json";
+import Config from "../../../config/config.json";
 import setlog from "../../utils/setlog";
 import { Now, addToIpfs } from "../../utils";
 import { ZeroAddress, estimateGasForNFTExport, getIdByHash } from "../../utils/blockchain";

@@ -2,7 +2,7 @@ import axios from "axios";
 import FormData from 'form-data';
 import { Response } from "express";
 
-import config from "../../../config.json";
+import config from "../../../config/config.json";
 import purchaseServices from "../services";
 import purchaseDatas from "../data-access";
 import { PaylableTokensController } from "../../blockchain/controller";

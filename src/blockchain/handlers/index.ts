@@ -11,8 +11,8 @@ import AdminWalletController from '../../admin/controller/wallet'
 import { refundToBidders } from "../../tradingEngine/service";
 import { CollectionsController, NFTItemsController, NFTOrderBookController, NFTMetaDatasController, ActivitiesController, CollectionCacheController, PaylableTokensController, ActionController } from "../controller";
 import { formatUnit } from "../../utils/bigmath";
-import Abis from '../../blockchain/contracts/abi/abis.json'
-import Addresses from '../../blockchain/contracts/abi/addresses.json';
+import Abis from '../../blockchain/contracts/abi/abis.json';
+import Addresses from '../../../config/addresses.json';
 import { Now, getValidHttpUrl, handleEvent } from "../../utils";
 import { decodeByte32String, getImgFromTokenId, getTransaction, toChecksumAddress } from "../../utils/blockchain";
 import BlockchainService from "../services";

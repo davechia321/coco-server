@@ -11,7 +11,7 @@ import { toChecksumAddress, getL1BlockNumber, paymentSign, encodeByte32String, r
 import { parseUnit } from "../../utils/bigmath";
 import { Now, sign, toBigNum } from "../../utils";
 import setlog from "../../utils/setlog";
-import Addresses from '../../blockchain/contracts/abi/addresses.json'
+import Addresses from '../../../config/addresses.json'
 import { BalanceRequestController } from "../../balance/controller";
 
 const list = async (req: Request | any, res: Response) => {

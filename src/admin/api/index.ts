@@ -6,7 +6,7 @@ import { AlertController, UserController } from "../../user/controller";
 import { CollectionsController, NFTItemsController, PaylableTokensController } from "../../blockchain/controller";
 import { toChecksumAddress } from "../../utils/blockchain";
 import { CryptPassword, DecryptPassword, Now, addToIpfs } from "../../utils";
-import config from "../../../config.json";
+import config from "../../../config/config.json";
 import setlog from "../../utils/setlog";
 
 const Create = async (req: Request | any, res: Response) => {

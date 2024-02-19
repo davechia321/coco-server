@@ -3,7 +3,7 @@ import FormData from 'form-data';
 import { createHash } from "crypto";
 import * as  Elliptic from "elliptic";
 
-import config from "../../../config.json";
+import config from "../../../config/config.json";
 import purchaseDatas from "../data-access";
 const ec = new Elliptic.ec("secp256k1");
 
